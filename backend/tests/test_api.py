@@ -66,7 +66,7 @@ def test_student_crud_direct_access(client):
     assert created.status_code == 200
     sid = created.json()["id"]
     assert client.post("/api/students", json=payload,
-                       headers=operator).status_code == 400  # duplicate roll
+                       headers=operator).status_code == 400
 
     payload["name"] = "Renamed Student"
     updated = client.put(f"/api/students/{sid}", json=payload, headers=operator)
@@ -94,7 +94,7 @@ def test_rooms_invigilators_centers_villages_crud(client):
 
     village = client.post("/api/relief/villages", headers=admin, json={
         "name": "Basti Test", "population": 100, "urgency": 11})
-    assert village.status_code == 422  # urgency must be 1-10
+    assert village.status_code == 422
     village = client.post("/api/relief/villages", headers=admin, json={
         "name": "Basti Test", "population": 100, "urgency": 9,
         "food_needed": 10, "water_needed": 10, "medicine_needed": 2,

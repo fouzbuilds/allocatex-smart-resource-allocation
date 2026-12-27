@@ -14,7 +14,6 @@
 </head>
 <body>
 
-<!-- ================= APP SHELL (direct dashboard, no login) ================= -->
 <div id="appView" class="app-shell">
   <aside id="sidebar" class="sidebar">
     <div class="sidebar-brand">
@@ -56,7 +55,6 @@
 
     <main class="content">
 
-      <!-- ===== DASHBOARD ===== -->
       <section id="view-dashboard" class="view active">
         <div class="hero">
           <div class="hero-grid">
@@ -124,7 +122,6 @@
         <div id="dashClashes"></div>
       </section>
 
-      <!-- ===== EXAM SEATING ===== -->
       <section id="view-seating" class="view">
         <div class="view-head">
           <h3>Exam Seating Plan</h3>
@@ -151,7 +148,6 @@
         <div id="roomGrids"></div>
       </section>
 
-      <!-- ===== STUDENTS & ROOMS ===== -->
       <section id="view-students" class="view">
         <div class="view-head"><h3>Students</h3><span class="badge" id="studentsCount"></span></div>
         <div class="card">
@@ -196,7 +192,6 @@
         </form>
       </section>
 
-      <!-- ===== INVIGILATORS & CHECK-IN ===== -->
       <section id="view-invigilators" class="view">
         <div class="view-head"><h3>Invigilators</h3><span class="badge" id="invigCount"></span></div>
         <div class="card"><div id="invigTableWrap" class="table-wrap"></div></div>
@@ -230,7 +225,6 @@
         </div>
       </section>
 
-      <!-- ===== FLOOD RELIEF ===== -->
       <section id="view-relief" class="view">
         <div class="view-head"><h3>Relief Centres &amp; Inventory</h3><span class="badge">Layyah District</span></div>
         <div id="centersWrap"></div>
@@ -286,7 +280,6 @@
         </div>
       </section>
 
-      <!-- ===== DISPATCH ===== -->
       <section id="view-dispatch" class="view">
         <div class="view-head">
           <h3>Dispatch Priority Plan</h3>
@@ -299,7 +292,6 @@
         <div class="card"><div id="dispatchHistoryWrap" class="table-wrap"></div></div>
       </section>
 
-      <!-- ===== REPORTS ===== -->
       <section id="view-reports" class="view">
         <div class="view-head">
           <h3>Reports &amp; Exports</h3>
@@ -316,19 +308,16 @@
         </div>
       </section>
 
-      <!-- ===== DS VISUALIZER (Module 03) ===== -->
       <section id="view-visualizer" class="view">
         <p class="muted">Loading DSA Lab…</p>
       </section>
 
-      <!-- ===== DATA STRUCTURES ===== -->
       <section id="view-ds" class="view">
         <div class="view-head"><h3>Data Structures Used in AllocateX</h3><span class="badge badge-blue">CS-511</span></div>
         <p class="muted">Every structure below is implemented in the backend and used by a real feature — this panel is the viva cheat-sheet.</p>
         <div id="dsGrid" class="ds-grid"></div>
       </section>
 
-      <!-- ===== ABOUT ===== -->
       <section id="view-about" class="view">
         <div class="hero about-hero">
           <div class="hero-eyebrow">About AllocateX</div>
@@ -340,8 +329,6 @@
             <div class="card-head"><h4>🎓 Project Developer</h4></div>
             <div class="about-avatar" aria-label="Muhammad Fouz Khan">
               <span class="about-initials">FK</span>
-              <!-- Optional developer photo: frontend/assets/developer-photo.jpg -->
-              <img src="/static/assets/developer-photo.jpg" alt="Muhammad Fouz Khan" onerror="this.remove()">
             </div>
             <h4 class="about-name">Muhammad Fouz Khan</h4>
             <p class="muted about-role">Developer — AllocateX</p>
@@ -377,7 +364,7 @@
               <li><strong>DSA Lab</strong> — 11 main topics: Stack, Queue (Simple · Circular · Priority), Tree, Graph BFS/DFS, MST, Hashing, BST, Dijkstra</li>
               <li><strong>Real structures in use</strong> — Hash Map, Priority Queue, Graph, Dijkstra, Kruskal MST, Trie</li>
               <li><strong>Full stack</strong> — FastAPI + SQLite backend, separate frontend, REST APIs</li>
-              <li><strong>32 passing tests</strong> · 89 source files · direct dashboard, no login</li>
+              <li><strong>35 passing tests</strong> · direct dashboard, no login</li>
               <li>Search, CRUD, CSV export, print-ready reports</li>
             </ul>
           </div>

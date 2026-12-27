@@ -1,4 +1,4 @@
-"""Dataclass models + tiny repository helpers over sqlite3 rows."""
+"""Dataclass models and repository helpers over sqlite3 rows."""
 
 from ..database import row_to_dict, rows_to_dicts
 

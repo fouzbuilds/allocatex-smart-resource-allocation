@@ -1,16 +1,10 @@
-/* AllocateX DSA Lab — Module 03 (Learning).
-   Simple UI: one card per topic; each workspace has one input (if needed),
-   a few operation buttons, a clear stage, one status line and one
-   complexity line. Vanilla JS, no external assets.
-   Global: window.Visualizer = { load } — called from app.js loadView(). */
+/* AllocateX DSA Lab: animated data-structure topics. */
 (function () {
   "use strict";
   var U = window.Utils;
   var esc = U.esc;
 
-  /* ================= Topic catalogue ================= */
   var TOPICS = [
-    /* Main topics — one card each. Queue types live in tabs inside Queue. */
     { id: "stack", group: "main", icon: "▦", title: "Stack",
       desc: "Last In, First Out (LIFO).",
       ops: [["push", "Push", "primary"], ["pop", "Pop", "danger"], ["peek", "Peek"]],
@@ -50,7 +44,6 @@
     { id: "dijkstra", group: "main", icon: "➜", title: "Dijkstra — Shortest Path",
       desc: "Cheapest route from A to F.",
       ops: [["dijkstra", "Run Dijkstra", "primary"]] },
-    /* Extra topics — smaller cards. */
     { id: "array", group: "extra", icon: "▤", title: "Array",
       desc: "Index access and shifting.",
       ops: [["insertEnd", "Insert", "primary"], ["search", "Search"], ["deleteValue", "Delete", "danger"]],
@@ -70,7 +63,6 @@
   var TOPIC_BY_ID = {};
   TOPICS.forEach(function (t) { TOPIC_BY_ID[t.id] = t; });
 
-  /* One complexity line per topic, shown at the bottom of the workspace. */
   var COMPLEXITY = {
     "stack": "Push / Pop / Peek: O(1)",
     "queue": "Enqueue / Dequeue / Peek: O(1)",
@@ -91,21 +83,19 @@
     "searching": "Linear: O(n) · Binary: O(log n), sorted array only"
   };
 
-  /* ================= Session state ================= */
-  var root = null;              // #view-visualizer section
+  var root = null;
   var built = false;
-  var current = null;           // open topic id, or null = home grid
-  var S = null;                 // current topic's data state
-  var operations = 0;           // operations run in this workspace
+  var current = null;
+  var S = null;
+  var operations = 0;
   var busy = false;
-  var runToken = 0;             // invalidates in-flight animations on reset/switch
-  var queueCache = {};          // queue tab id -> {state, operations}
-  var STEP_MS = 550;            // fixed animation step
+  var runToken = 0;
+  var queueCache = {};
+  var STEP_MS = 550;
 
   function topic() { return QUEUE_TABS[current] || TOPIC_BY_ID[current]; }
 
-  /* Backend topic slug for this frontend id (19 backend topics).
-     Kept correct even though the simple UI has no save button. */
+  /* Backend topic slug for this frontend topic. */
   function saveSlug(id) {
     var map = {
       "stack-queue-impl": "stack-queue-implementation",
@@ -117,7 +107,6 @@
     return map[id] || id;
   }
 
-  /* ================= Small helpers ================= */
   function sleep(ms) {
     return new Promise(function (res) { setTimeout(res, ms); });
   }
@@ -142,15 +131,13 @@
     return v;
   }
   function countOp() { operations++; }
-  /* The stage status line explains each step. log() only surfaces
-     warnings/errors there; normal steps already set the status line. */
+  /* log() surfaces warnings and errors in the status line. */
   function log(msg, kind) {
     if (kind !== "warn" && kind !== "bad") return;
     var info = U.$("#vizStageInfo", root);
     if (info) info.textContent = String(msg);
   }
 
-  /* ================= Home / workspace ================= */
   function build() {
     root.innerHTML =
       '<div class="viz-header"><p class="viz-eyebrow">Module 03 · Learning</p>' +
@@ -326,7 +313,6 @@
       });
   }
 
-  /* ================= Initial states ================= */
   function bstNode(v) { return { v: v, l: null, r: null }; }
   function bstInsertPlain(node, v) {
     if (!node) return bstNode(v);
@@ -387,7 +373,6 @@
     }
   }
 
-  /* ================= Stage rendering ================= */
   function renderStage(hl) {
     var stage = U.$("#vizStage", root);
     if (!stage || !current) return;
@@ -453,7 +438,6 @@
     }).join("") + "</div>";
   }
 
-  /* --- SVG tree from a heap-style array (traversal + priority queue) --- */
   function arrayTreeSvg(values, hl) {
     if (!values.length) return '<div class="viz-empty">Empty tree.</div>';
     var depth = Math.floor(Math.log2(values.length)) + 1;
@@ -484,7 +468,6 @@
     return '<svg class="viz-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Tree diagram">' + edges + nodes + "</svg>";
   }
 
-  /* --- SVG tree from node objects (BST / tree types) --- */
   function objectTreeSvg(rootNode, hl) {
     if (!rootNode) return '<div class="viz-empty">Empty tree — insert a value to begin.</div>';
     var placed = [], counter = { x: 0 }, maxDepth = 0;
@@ -520,7 +503,6 @@
     return '<svg class="viz-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Tree diagram">' + edges + nodes + "</svg>";
   }
 
-  /* --- SVG graph (BFS/DFS + Dijkstra/MST) --- */
   function edgeKey(a, b) { return a < b ? a + "-" + b : b + "-" + a; }
   function graphSvg(nodes, edges, hl, weighted) {
     var W = 540, H = weighted ? 320 : 330;
@@ -553,7 +535,6 @@
       lines + labels + circles + "</svg>";
   }
 
-  /* --- Hashing structures --- */
   function hashOf(k, size) { return ((k % size) + size) % size; }
   function rebuildHash(h) {
     h.slots = Array.from({ length: h.size }, function () { return null; });
@@ -652,12 +633,10 @@
     "searching": function (hl) { return cellsHtml(S.arr, hl); }
   };
 
-  /* ================= Operation handlers ================= */
   function full(what, cap) { log(what + " is full (capacity " + cap + " for this demo). Remove something first.", "warn"); }
   function empty(what) { log(what + " is empty — nothing to remove.", "warn"); }
 
   var HANDLERS = {
-    /* ---------- Array ---------- */
     "array": {
       insertEnd: async function (token) {
         var v = readValue(); if (v === null) return;
@@ -697,7 +676,6 @@
       }
     },
 
-    /* ---------- Linked List ---------- */
     "linked-list": {
       insertHead: async function (token) {
         var v = readValue(); if (v === null) return;
@@ -740,7 +718,6 @@
       }
     },
 
-    /* ---------- Stack ---------- */
     "stack": {
       push: async function (token) {
         var v = readValue(); if (v === null) return;
@@ -770,7 +747,6 @@
       }
     },
 
-    /* ---------- Queue ---------- */
     "queue": {
       enqueue: async function (token) {
         var v = readValue(); if (v === null) return;
@@ -799,7 +775,6 @@
       }
     },
 
-    /* ---------- Circular Queue (capacity 6) ---------- */
     "circular-queue": {
       enqueue: async function (token) {
         var v = readValue(); if (v === null) return;
@@ -843,7 +818,6 @@
       }
     },
 
-    /* ---------- Priority Queue (min-heap) ---------- */
     "priority-queue": {
       insert: async function (token) {
         var v = readValue(); if (v === null) return;
@@ -912,14 +886,12 @@
       }
     },
 
-    /* ---------- Tree Traversal ---------- */
     "tree-traversal": {
       preorder: function (token) { return traverse(token, "Preorder (Root → Left → Right)", "pre"); },
       inorder: function (token) { return traverse(token, "Inorder (Left → Root → Right)", "in"); },
       postorder: function (token) { return traverse(token, "Postorder (Left → Right → Root)", "post"); }
     },
 
-    /* ---------- BST ---------- */
     "bst": {
       insert: async function (token) {
         var v = readValue(); if (v === null) return;
@@ -1042,7 +1014,6 @@
     log(label + " = " + seq.join(" → ") + ". Visits every node once: O(n).", "ok");
   }
 
-  /* ---------- Graph BFS / DFS ---------- */
   HANDLERS["graph"] = {
     bfs: async function (token) {
       countOp();
@@ -1101,7 +1072,6 @@
     }
   };
 
-  /* ---------- Dijkstra / Kruskal (shared weighted graph) ---------- */
   var WEIGHTED = {
     dijkstra: async function (token) {
       countOp();
@@ -1194,7 +1164,6 @@
     }
   };
 
-  /* ---------- Hashing (size 7) ---------- */
   HANDLERS["hashing"] = {
     modeToggle: async function (token) {
       await setHashMode(token, S.mode === "probing" ? "chaining" : "probing");
@@ -1300,7 +1269,6 @@
     if (btn && S) btn.textContent = "Mode: " + (S.mode === "probing" ? "Probing" : "Chaining");
   }
 
-  /* ---------- Sorting ---------- */
   HANDLERS["sorting"] = {
     runSort: function (token) {
       var select = U.$("#vizSelect", root);
@@ -1440,7 +1408,6 @@
       " swaps/moves. Reset restores the bars.", "ok");
   }
 
-  /* ---------- Searching ---------- */
   HANDLERS["searching"] = {
     linear: async function (token) {
       var v = readValue(); if (v === null) return;
@@ -1489,8 +1456,6 @@
     }
   };
 
-  /* ================= Extra workspaces ================= */
-  /* ---------- Stack & Queue Implementation ---------- */
   var STACK_CODE = "class Stack:\n    def __init__(self): self.items = []\n    def push(self, x): self.items.append(x)   # O(1)\n    def pop(self):     return self.items.pop() # O(1)\n    def peek(self):    return self.items[-1]";
   var QUEUE_CODE = "from collections import deque\nclass Queue:\n    def __init__(self): self.items = deque()\n    def enqueue(self, x): self.items.append(x)    # O(1)\n    def dequeue(self):    return self.items.popleft() # O(1)\n    def peek(self):       return self.items[0]";
   RENDER["stack-queue-impl"] = function (hl) {
@@ -1552,7 +1517,6 @@
     }
   };
 
-  /* ---------- Tree & Types of Tree ---------- */
   function skewedTree() {
     var rootNode = bstNode(10), cur = rootNode;
     [20, 30, 40, 50].forEach(function (v) { cur.r = bstNode(v); cur = cur.r; });
@@ -1598,7 +1562,6 @@
     }
   };
 
-  /* ---------- MST (Kruskal reuse + Prim) / Dijkstra split ---------- */
   RENDER["mst"] = function (hl) { return graphSvg(W_NODES, W_EDGES, hl, true); };
   RENDER["dijkstra"] = function (hl) { return graphSvg(W_NODES, W_EDGES, hl, true); };
   HANDLERS["dijkstra"] = { dijkstra: WEIGHTED.dijkstra };
@@ -1639,7 +1602,6 @@
     }
   };
 
-  /* ---------- Infix / Prefix / Postfix ---------- */
   var PRECEDENCE = { "+": 1, "-": 1, "*": 2, "/": 2, "^": 3 };
   function tokenizeExpr(expr) {
     var tokens = [], i = 0, s = String(expr || "").replace(/\s+/g, "");
@@ -1818,7 +1780,6 @@
     }
   };
 
-  /* One Queue module, three tabs: Simple / Circular / Priority. */
   var QUEUE_TABS = {
     "queue": { id: "queue", icon: "➤", tabLabel: "Simple Queue", title: "Queue — Simple Queue",
       desc: "First In, First Out (FIFO).",
@@ -1834,7 +1795,6 @@
       value: true, defValue: 15 }
   };
 
-  /* ================= Entry point (app.js loadView) ================= */
   function load() {
     root = U.$("#view-visualizer");
     if (!root) return Promise.resolve();

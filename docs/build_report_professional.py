@@ -22,7 +22,6 @@ FR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 def F(sz, bold=False): return ImageFont.truetype(FD if bold else FR, sz)
 def C(h): return "#" + h
 
-# ---------- diagrams (muted navy/gray) ----------
 def arch_diagram():
     W,H = 1700,430
     im = Image.new("RGB",(W,H),"white"); d = ImageDraw.Draw(im)
@@ -85,7 +84,6 @@ def route_diagram():
         x1,y1=nodes[a]; x2,y2=nodes[b]
         d.line([x1,y1,x2,y2],fill=C(NAVY) if hot else C(MGRAY),width=7 if hot else 4)
         d.text(((x1+x2)/2,(y1+y2)/2-26),lab,font=F(28,hot),fill=C(NAVY) if hot else C(SLATE),anchor="mm")
-    # highlight first leg of shortest path too
     x1,y1=nodes["Layyah City\n(centre)"]; x2,y2=nodes["Kot Sultan\n(centre)"]
     d.line([x1,y1,x2,y2],fill=C(NAVY),width=7)
     d.text(((x1+x2)/2,(y1+y2)/2-30),"6 km",font=F(28,True),fill=C(NAVY),anchor="mm")
@@ -98,7 +96,6 @@ def route_diagram():
 
 ARCH=arch_diagram(); SEAT=seating_diagram(); ROUTE=route_diagram()
 
-# ---------- docx helpers ----------
 doc=Document()
 sec=doc.sections[0]
 sec.page_width=Cm(21.0); sec.page_height=Cm(29.7)
@@ -204,7 +201,6 @@ def page_break():
     p=doc.add_paragraph(); p.paragraph_format.space_before=Pt(0); p.paragraph_format.space_after=Pt(0)
     r=p.add_run(); r.font.size=Pt(1); r.add_break(WD_BREAK.PAGE)
 
-# ================= PAGE 1 — COVER =================
 if os.path.exists(LOGO):
     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_after=Pt(4)
@@ -220,7 +216,8 @@ details=[("Student","Muhammad Fouz Khan"),("Roll Number","BSAIM-A-25-48"),
 ("Program","BS Artificial Intelligence — Semester 3, Section A"),
 ("Course","CS-511 Data Structures"),("Instructor","Muhammad Arshad"),
 ("Department","Department of Computer Science, University of Layyah"),
-("Date","28 December 2026")]
+("Date","28 December 2026"),
+("GitHub","github.com/fouzbuilds/allocatex-smart-resource-allocation")]
 t=doc.add_table(rows=0,cols=2); t.alignment=WD_TABLE_ALIGNMENT.CENTER; t.autofit=False
 t.columns[0].width=Cm(4.2); t.columns[1].width=Cm(12.6)
 for i,(k,v) in enumerate(details):
@@ -237,19 +234,18 @@ para("AllocateX is a full-stack resource allocation system that applies the core
 "urgent villages with a priority queue; finds the shortest delivery route with Dijkstra's algorithm; and computes "
 "the cheapest connecting road network with Kruskal's Minimum Spanning Tree algorithm. Built with a FastAPI and "
 "SQLite backend and a separate frontend, the system opens directly to a live dashboard with no login, and includes reports, CSV "
-"exports and printable plans. A simple DS Visualizer animates the main CS-511 topics and saves practice sessions. Every major structure performs a genuine task, so the project is both a useful "
+"exports and printable plans. The DSA Lab animates the main CS-511 topics and saves practice sessions. Every major structure performs a genuine task, so the project is both a useful "
 "system and a practical demonstration of why data structures matter.",after=5)
 rich([("Keywords: ",True,False),("hash map, queue, priority queue, graph, Dijkstra, Kruskal MST, trie, exam seating, flood relief.",False,True)],size=10,after=8)
 
 subhead("Key Facts")
 table(["Measure","Value","Measure","Value"],
 [["Source files","89","Modules","3"],
- ["Data structures","12","Automated tests","34 / 34 passed"],
+ ["Data structures","12","Automated tests","35 / 35 passed"],
  ["Students seated","60","Same-section clashes","0"]],
 widths=[4.2,4.2,4.2,4.2],size=9.5)
 page_break()
 
-# ================= PAGE 2 =================
 heading("1","Introduction and Problem Statement")
 para("Resource allocation is a recurring problem in institutions and in disaster management. Every semester an "
 "examination office must seat hundreds of students in a few rooms, fairly and without letting classmates sit "
@@ -287,11 +283,10 @@ for bp,tx in [("Centres and inventory: ","food kits, tents, medicine and water a
 ("Routes and network: ","Dijkstra finds the shortest delivery route; Kruskal MST finds the cheapest road network."),
 ("Dispatch record: ","one-click dispatch deducts inventory, updates village status and saves history.")]:
     bullet(tx,bold_prefix=bp)
-subhead("3.3  Module 3 — DS Visualizer (simple)")
-para("One card per main topic: Stack; one Queue module (Simple/Circular/Priority tabs); Stack & Queue Implementation; Tree & Types; Binary Tree Traversal; Graph BFS/DFS; MST; Hashing; Infix/Prefix/Postfix; BST; Dijkstra. Simple input, 2–4 buttons, animated stage, status line and one-line complexity; practice sessions save per user via the visualizer API.",after=0)
+subhead("3.3  Module 3 — DSA Lab")
+para("One card per main topic: Stack; Queue (Simple/Circular/Priority tabs); Stack & Queue Implementation; Tree & Types; Traversal; Graph BFS/DFS; MST; Hashing; Infix/Prefix/Postfix; BST; Dijkstra — animated stage, status line, one-line complexity, saved practice sessions. The About page shows developer, university and overview with an initials avatar; no developer photograph.",after=0)
 page_break()
 
-# ================= PAGE 3 =================
 heading("4","System Architecture")
 para("AllocateX follows a three-layer architecture. The browser frontend communicates with a FastAPI backend over a "
 "JSON REST API; the backend services apply the data-structure engines and persist every record in SQLite, so data "
@@ -299,15 +294,15 @@ para("AllocateX follows a three-layer architecture. The browser frontend communi
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after=Pt(4)
 p.add_run().add_picture(ARCH,width=Cm(14.2))
 table(["Layer","Technology","Responsibility"],
-[["Frontend","HTML, CSS, JavaScript (15 files)","Dashboard, seating, relief, DS Visualizer, charts, print layout"],
- ["Backend","FastAPI, Python (62 files)","CRUD, seating/dispatch engines, visualizer API, reports"],
+[["Frontend","HTML, CSS, JavaScript (16 files)","Dashboard, seating, relief, DSA Lab, About, charts, print layout"],
+ ["Backend","FastAPI, Python (61 files)","CRUD, seating/dispatch engines, visualizer API, reports"],
  ["Data structures","Hand-written Python modules","Hash map, queues, graph, Dijkstra, MST, trie, BST, stack"],
  ["Database","SQLite","Students, rooms, duties, centres, villages, roads, dispatches"]],
 widths=[3.4,5.2,8.2],size=9.5)
 subhead("4.1  Direct dashboard access")
 table(["Area","Access","Typical user"],
 [["Dashboard","Opens directly, no login screen","Student / examiner"],
- ["Modules","Seating, relief and visualizer from sidebar","Office staff"],
+ ["Modules","Seating, relief and DSA Lab from sidebar","Office staff"],
  ["Reports","CSV export and print views","Teacher / observer"]],
 widths=[3.4,7.4,6.0],size=9.5)
 para("There is no username or password step: opening the project loads the dashboard immediately, which keeps the "
@@ -323,7 +318,6 @@ p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format
 p.add_run().add_picture(ROUTE,width=Cm(12.6))
 page_break()
 
-# ================= PAGE 4 =================
 heading("5","Data Structures and Algorithms")
 para("Each structure below is implemented in the backend and used by a real feature. The table states where it "
 "works and the complexity that makes it suitable for that task.",after=6)
@@ -354,10 +348,9 @@ para("With the seeded data, generating the seating plan allocates all 60 student
 "Sultan, shorter than the direct 12 km road — exactly the decision Dijkstra's algorithm is designed to make.",after=2)
 page_break()
 
-# ================= PAGE 5 =================
 heading("6","Testing and Results")
 para("The system was tested with automated backend tests and live end-to-end checks against the running server. "
-"All 34 automated tests passed, and the key user journeys below were verified with the seeded data.",after=6)
+"All 35 automated tests passed, and the key user journeys below were verified with the seeded data.",after=6)
 table(["Test","Expected result","Result"],
 [["Open project root","Dashboard loads directly, no login","Pass"],
  ["Generate seating plan","60 allocated, 0 unallocated, 0 clashes","Pass"],
@@ -367,7 +360,7 @@ table(["Test","Expected result","Result"],
  ["Dijkstra route finder","Layyah City → Basti Ahmad Wala = 9 km","Pass"],
  ["Kruskal MST","All locations connected, minimum total","Pass"],
  ["Dispatch urgent village","Inventory deducted, history recorded","Pass"],
- ["DS Visualizer + CSV/print","Topics load, session saved, clean exports","Pass"]],
+ ["DSA Lab + CSV/print","Topics load, session saved, clean exports","Pass"]],
 widths=[6.4,7.2,3.2],size=9.5,
 aligns=[None,None,WD_ALIGN_PARAGRAPH.CENTER])
 heading("7","Limitations and Future Work")
@@ -379,12 +372,14 @@ for b in ["Seating placement is greedy rather than optimal; with very tight capa
 heading("8","Conclusion")
 para("AllocateX shows that data structures are not exam-only theory: a hash map ends the notice-board crowd, a queue "
 "makes check-in fair, a priority queue makes relief humane, and Dijkstra with Kruskal turn a road network into "
-"decisions. By building two allocation modules and a DS Visualizer on one full-stack platform, the project covers the CS-511 toolbox "
+"decisions. By building two allocation modules and the DSA Lab on one full-stack platform, the project covers the CS-511 toolbox "
 "inside a working, direct-access and printable system that an examination office or a Layyah relief coordinator "
 "could genuinely use.",after=8)
 rule(after=6)
 para("Muhammad Fouz Khan  ·  BSAIM-A-25-48  ·  CS-511 Data Structures  ·  University of Layyah",
 size=9.5,color=SLATE,align=WD_ALIGN_PARAGRAPH.CENTER,after=2,font='Liberation Sans')
+para("GitHub: https://github.com/fouzbuilds/allocatex-smart-resource-allocation",
+size=9.5,color=NAVY,align=WD_ALIGN_PARAGRAPH.CENTER,after=2,font='Liberation Sans')
 para("Run command:  uvicorn backend.main:app --port 8000   ·   Open http://localhost:8000",
 size=9.5,color=SLATE,align=WD_ALIGN_PARAGRAPH.CENTER,after=0,font='Liberation Sans')
 

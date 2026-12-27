@@ -1,4 +1,4 @@
-/* AllocateX dashboard + reports + Data Structures panel. Global: window.Dashboard */
+/* AllocateX dashboard, reports and data-structures panel. */
 (function () {
   "use strict";
   var U = window.Utils, Api = window.Api, T = window.Tables;
@@ -88,7 +88,6 @@
     });
   }
 
-  /* ---------------- Reports ---------------- */
   function renderSummary(d) {
     d = d || {};
     var skip = { recent_activity: 1, low_inventory: 1, urgent_villages: 1 };
@@ -116,7 +115,6 @@
     });
   }
 
-  /* ---------------- Data Structures panel ---------------- */
   var DS = [
     { name: "Hash Map", where: "Roll-number → seat lookup (“Find My Seat”). The hash bucket is shown in the result so the hashing is visible, not hidden.",
       complexity: "Insert / Search / Delete: O(1) average, O(n) worst" },

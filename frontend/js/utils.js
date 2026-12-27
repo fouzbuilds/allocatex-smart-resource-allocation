@@ -1,4 +1,4 @@
-/* AllocateX utils — DOM helpers, escaping, toasts, direct access. Global: window.Utils */
+/* AllocateX utilities. Global: window.Utils */
 (function () {
   "use strict";
 
@@ -84,7 +84,6 @@
 
   function canWrite() { return true; }
 
-  /* Direct access: every control is available, no login/roles. */
   function applyRoleGating(root) {
     $$("[data-write]", root || document).forEach(function (el) {
       el.hidden = false;

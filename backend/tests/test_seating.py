@@ -20,7 +20,6 @@ def test_generate_allocates_all_with_zero_clashes(client):
     assert len(plan["rooms"]) == 3
     seats = [s for r in plan["rooms"] for s in r["seats"]]
     assert len({s["student_id"] for s in seats}) == 60
-    # verify no same-section left/upper neighbours anywhere
     for room in plan["rooms"]:
         grid = {(s["row"], s["col"]): s["section"] for s in room["seats"]}
         for (row, col), section in grid.items():
@@ -61,7 +60,6 @@ def test_duties_allocate_experience_first(client):
     duties = client.post("/api/seating/duties/allocate",
                          headers=admin).json()["duties"]
     assert len(duties) == 3
-    # most experienced teacher (14 yrs) chiefs the first room
     assert "Paracha" in duties[0]["chief"]
     fetched = client.get("/api/seating/duties", headers=admin).json()["duties"]
     assert fetched == duties

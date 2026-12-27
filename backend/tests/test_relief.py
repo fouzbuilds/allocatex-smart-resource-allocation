@@ -13,7 +13,7 @@ def client(tmp_path):
 def test_graph_route_and_mst(client):
     admin = auth(client)
     graph = client.get("/api/relief/graph", headers=admin).json()
-    assert len(graph["nodes"]) == 15  # 5 centers + 10 villages
+    assert len(graph["nodes"]) == 15
     assert len(graph["edges"]) == 28
     assert {n["type"] for n in graph["nodes"]} == {"center", "village"}
 
@@ -25,14 +25,14 @@ def test_graph_route_and_mst(client):
     # Dijkstra prefers the shorter multi-hop road over a long direct one
     route = client.get("/api/relief/route", headers=admin, params={
         "source": "Chaubara", "target": "Fateh Pur"}).json()
-    assert route["distance"] <= 38 + 28  # beats naive center-only path
+    assert route["distance"] <= 38 + 28
     assert route["path"][0] == "Chaubara" and route["path"][-1] == "Fateh Pur"
 
     assert client.get("/api/relief/route", headers=admin, params={
         "source": "Nowhere", "target": "Layyah City"}).status_code == 404
 
     mst = client.get("/api/relief/mst", headers=admin).json()
-    assert len(mst["edges"]) == 14  # nodes - 1
+    assert len(mst["edges"]) == 14
     assert mst["total_weight"] == sum(e["weight"] for e in mst["edges"])
     assert mst["total_weight"] < sum(e["weight"] for e in graph["edges"])
 
@@ -43,7 +43,7 @@ def test_dispatch_plan_priority_order(client):
     assert len(items) == 10
     urgencies = [i["urgency"] for i in items]
     assert urgencies == sorted(urgencies, reverse=True)
-    assert items[0]["name"] == "Basti Ahmad Wala"  # urgency 10
+    assert items[0]["name"] == "Basti Ahmad Wala"
     assert items[0]["nearest_center"] == "Layyah City"
     assert items[0]["distance"] == 9
 
@@ -74,7 +74,6 @@ def test_dispatch_deducts_inventory_and_marks_served(client):
     served = client.get("/api/relief/villages", headers=admin).json()["items"]
     assert next(v for v in served if v["id"] == village["id"])["status"] == "served"
 
-    # second dispatch to same village is rejected
     again = client.post("/api/relief/dispatch", headers=admin,
                         json={"village_id": village["id"]})
     assert again.status_code == 400
@@ -94,9 +93,7 @@ def test_dispatch_no_stock_direct_access(client):
         "name": "Empty Center", "location": "Layyah", "food": 0,
         "water": 0, "medicine": 0, "tents": 0}).json()
 
-    # New points are auto-connected to the hub, so an explicit empty
-    # centre is rejected for no stock (400), while direct-access dispatch
-    # from a stocked seeded centre succeeds.
+    # New points auto-connect to the hub; empty centres are rejected.
     res = client.post("/api/relief/dispatch", headers=admin, json={
         "village_id": village["id"], "center_id": center["id"]})
     assert res.status_code == 400
@@ -163,8 +160,7 @@ def test_new_relief_points_auto_connect_and_disconnected_is_graceful(tmp_path):
     assert route.json()["path"][0] == "New Relief Point"
     assert route.json()["path"][-1] == "Basti New Road"
 
-    # Simulate a legacy/manual disconnected point: graph/MST must still
-    # answer 200 with the disconnected node named, route a clean 404.
+    # Disconnected point: graph/MST still respond; route returns 404.
     conn = sqlite3.connect(db_path)
     conn.execute("DELETE FROM road_edges WHERE source = ? OR target = ?",
                  ("Basti New Road", "Basti New Road"))
@@ -181,3 +177,54 @@ def test_new_relief_points_auto_connect_and_disconnected_is_graceful(tmp_path):
     route = client.get("/api/relief/route", headers=admin, params={
         "source": "Layyah City", "target": "Basti New Road"})
     assert route.status_code == 404
+
+
+def test_concurrent_dispatch_never_drives_stock_negative(tmp_path):
+    """Regression: concurrent dispatches from one centre both
+    read the same stock and deducted, leaving medicine/tents negative.
+    Dispatch must be a single write transaction."""
+    import threading
+
+    from backend.database import get_connection
+    from backend.services import relief_engine
+
+    db_path = str(tmp_path / "race.db")
+    client = TestClient(create_app(db_path))
+    admin = auth(client)
+    center = client.post("/api/relief/centers", headers=admin, json={
+        "name": "Race Center", "location": "Layyah", "food": 10,
+        "water": 10, "medicine": 10, "tents": 10}).json()
+    villages = [
+        client.post("/api/relief/villages", headers=admin, json={
+            "name": f"Race Village {i}", "population": 50, "urgency": 9,
+            "food_needed": 8, "water_needed": 8,
+            "medicine_needed": 8, "tents_needed": 8}).json()
+        for i in range(4)
+    ]
+
+    results, errors = [], []
+
+    def run(village_id):
+        conn = get_connection(db_path)
+        try:
+            results.append(
+                relief_engine.dispatch(conn, village_id, center["id"]))
+        except Exception as exc:
+            errors.append(exc)
+        finally:
+            conn.close()
+
+    threads = [threading.Thread(target=run, args=(v["id"],))
+               for v in villages]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    stock = next(c for c in
+                 client.get("/api/inventory", headers=admin).json()["centers"]
+                 if c["name"] == "Race Center")
+    assert all(stock[item] >= 0
+               for item in ("food", "water", "medicine", "tents"))
+    assert sum(r["food"] for r in results) <= 10
+    assert stock["food"] == 10 - sum(r["food"] for r in results)

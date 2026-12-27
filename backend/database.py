@@ -109,10 +109,7 @@ CREATE INDEX IF NOT EXISTS idx_visualizer_sessions_user_topic
 
 
 def get_connection(db_path):
-    # FastAPI runs sync dependencies/endpoints in a threadpool, so the
-    # connection may be created, used, and closed on different threads.
-    # Each request still gets its own connection; check_same_thread=False
-    # only permits that request-scoped handoff (the Flood Relief 500 bug).
+    # Request-scoped connection; threadpool handoff requires this flag.
     conn = sqlite3.connect(db_path, timeout=30, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")

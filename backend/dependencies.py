@@ -1,7 +1,7 @@
-"""FastAPI dependencies: DB connection and direct demo access.
+"""FastAPI dependencies: DB connection and direct access.
 
-AllocateX opens straight to the dashboard for viva/demo use, so API
-calls run in a fixed demo-admin context without username/password.
+AllocateX opens directly to the dashboard, so API calls run in a
+fixed direct-access context without a username or password.
 """
 
 from fastapi import Request
@@ -20,7 +20,7 @@ def get_db(request: Request):
 
 
 def get_current_user():
-    """Direct-access demo context (no login required)."""
+    """Direct-access context (no login required)."""
     return dict(DEMO_USER)
 
 

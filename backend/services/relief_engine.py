@@ -9,14 +9,12 @@ from fastapi import HTTPException
 
 from ..database import rows_to_dicts
 from ..datastructures import Graph, PriorityQueue, Queue, dijkstra, kruskal_mst
-from ..models.dispatch import all_dispatches, create_dispatch
+from ..models.dispatch import all_dispatches, get_dispatch
 from ..models.relief_center import ITEMS, ReliefCenterRepo
 from ..models.village import VillageRepo
-from . import activity_service
 
 HUB_CENTER = "Layyah City"
-# Demo road distance used when a newly added point has no road yet, so the
-# graph/MST/route/dispatch demos keep working instead of isolating it.
+# Default road distance for a point with no surveyed road yet.
 DEFAULT_ROAD_KM = {"center": 20, "village": 15}
 
 
@@ -90,7 +88,7 @@ def _disconnected_nodes(graph):
 
 
 def connect_new_node(conn, name, kind):
-    """Give a newly added centre/village a demo road to the hub centre."""
+    """Connect a newly added centre/village to the hub centre."""
     if not name or name == HUB_CENTER:
         return False
     centers, villages = _node_names(conn)
@@ -188,7 +186,7 @@ def nearest_center(conn, village, graph=None):
         path, distance = dijkstra(graph, center["name"], village["name"])
         if path is not None and (best is None or distance < best[2]):
             best = (center, path, distance)
-    return best  # (center, path, distance) or None
+    return best
 
 
 def dispatch_plan(conn):
@@ -216,48 +214,77 @@ def urgent_villages(conn, limit=5):
 
 
 def dispatch(conn, village_id, center_id=None):
-    village = VillageRepo.get(conn, village_id)
-    if village is None:
-        raise HTTPException(404, "Village not found")
-    if village["status"] == "served":
-        raise HTTPException(400, "Village already served")
+    # Single write transaction: prevents concurrent dispatches from
+    # overselling stock. BEGIN IMMEDIATE locks before stock is read.
+    own_txn = not conn.in_transaction
+    if own_txn:
+        conn.execute("BEGIN IMMEDIATE")
+    try:
+        village = VillageRepo.get(conn, village_id)
+        if village is None:
+            raise HTTPException(404, "Village not found")
+        if village["status"] == "served":
+            raise HTTPException(400, "Village already served")
 
-    jobs = Queue()  # dispatch jobs queue through FIFO processing
-    jobs.enqueue({"village_id": village_id, "center_id": center_id})
-    job = jobs.dequeue()
+        jobs = Queue()
+        jobs.enqueue({"village_id": village_id, "center_id": center_id})
+        job = jobs.dequeue()
 
-    graph = build_graph(conn)
-    if job["center_id"] is not None:
-        center = ReliefCenterRepo.get(conn, job["center_id"])
-        if center is None:
-            raise HTTPException(404, "Relief center not found")
-        path, distance = dijkstra(graph, center["name"], village["name"])
-        if path is None:
-            raise HTTPException(400, "No road route from center to village")
-    else:
-        found = nearest_center(conn, village, graph)
-        if found is None:
-            raise HTTPException(400, "No relief center has stock available")
-        center, path, distance = found
+        graph = build_graph(conn)
+        if job["center_id"] is not None:
+            center = ReliefCenterRepo.get(conn, job["center_id"])
+            if center is None:
+                raise HTTPException(404, "Relief center not found")
+            path, distance = dijkstra(graph, center["name"], village["name"])
+            if path is None:
+                raise HTTPException(400, "No road route from center to village")
+        else:
+            found = nearest_center(conn, village, graph)
+            if found is None:
+                raise HTTPException(400, "No relief center has stock available")
+            center, path, distance = found
 
-    amounts = {item: min(village[f"{item}_needed"], center[item]) for item in ITEMS}
-    if sum(amounts.values()) == 0:
-        raise HTTPException(400, "No stock available at selected center")
+        amounts = {item: min(village[f"{item}_needed"], center[item])
+                   for item in ITEMS}
+        if sum(amounts.values()) == 0:
+            raise HTTPException(400, "No stock available at selected center")
 
-    ReliefCenterRepo.deduct(conn, center["id"], amounts)
-    VillageRepo.mark_served(conn, village["id"])
-    result = create_dispatch(conn, {
-        "village_id": village["id"], "center_id": center["id"],
-        "village_name": village["name"], "center_name": center["name"],
-        **amounts, "distance": distance, "path": " > ".join(path),
-        "status": "dispatched",
-    })
-    activity_service.record(
-        conn, "dispatch",
-        f"{center['name']} -> {village['name']} ({distance} km): "
-        f"food {amounts['food']}, water {amounts['water']}, "
-        f"medicine {amounts['medicine']}, tents {amounts['tents']}")
-    return result
+        # Guarded deduction: stock must never go below zero.
+        cur = conn.execute(
+            "UPDATE relief_centers SET food = food - ?, water = water - ?, "
+            "medicine = medicine - ?, tents = tents - ? WHERE id = ? "
+            "AND food >= ? AND water >= ? AND medicine >= ? AND tents >= ?",
+            (amounts["food"], amounts["water"], amounts["medicine"],
+             amounts["tents"], center["id"], amounts["food"],
+             amounts["water"], amounts["medicine"], amounts["tents"]))
+        if cur.rowcount != 1:
+            raise HTTPException(400, "No stock available at selected center")
+        cur = conn.execute(
+            "UPDATE villages SET status = 'served' "
+            "WHERE id = ? AND status != 'served'", (village["id"],))
+        if cur.rowcount != 1:
+            raise HTTPException(400, "Village already served")
+        cur = conn.execute(
+            "INSERT INTO dispatches (village_id, center_id, village_name, "
+            "center_name, food, water, medicine, tents, distance, path, "
+            "status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'dispatched')",
+            (village["id"], center["id"], village["name"], center["name"],
+             amounts["food"], amounts["water"], amounts["medicine"],
+             amounts["tents"], distance, " > ".join(path)))
+        dispatch_id = cur.lastrowid
+        conn.execute(
+            "INSERT INTO activity_log (action, detail) VALUES (?, ?)",
+            ("dispatch",
+             f"{center['name']} -> {village['name']} ({distance} km): "
+             f"food {amounts['food']}, water {amounts['water']}, "
+             f"medicine {amounts['medicine']}, tents {amounts['tents']}"))
+        if own_txn:
+            conn.commit()
+    except BaseException:
+        if own_txn:
+            conn.rollback()
+        raise
+    return get_dispatch(conn, dispatch_id)
 
 
 def list_dispatches(conn):

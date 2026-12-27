@@ -1,4 +1,4 @@
-/* AllocateX app shell — navigation and event wiring. Direct dashboard, no login. */
+/* AllocateX app shell: navigation and event wiring. */
 (function () {
   "use strict";
   var U = window.Utils, Api = window.Api;
@@ -58,7 +58,6 @@
   }
 
   function bind() {
-    /* Navigation */
     U.$$(".nav-btn").forEach(function (b) {
       b.addEventListener("click", function () { switchView(b.dataset.view); });
     });
@@ -68,7 +67,6 @@
     });
     U.$("#sidebarScrim").addEventListener("click", closeSidebar);
 
-    /* Hero / module cards + global jump search */
     U.$$("[data-goto]").forEach(function (b) {
       b.addEventListener("click", function () { switchView(b.dataset.goto); });
     });
@@ -84,10 +82,8 @@
       U.toast("No module matched — try seating, relief or DSA Lab.", "error");
     });
 
-    /* Dashboard */
     U.$("#dashRefresh").addEventListener("click", function () { window.Dashboard.load(); });
 
-    /* Seating */
     U.$("#generateBtn").addEventListener("click", function () {
       window.Seating.generate().then(function () { loaded.invigilators = false; });
     });
@@ -98,7 +94,6 @@
       if (roll) window.Seating.searchRoll(roll);
     });
 
-    /* Students: debounced search, sort, paging, add */
     var onSearch = U.debounce(function (value) {
       window.Seating.state.search = value;
       window.Seating.state.page = 1;
@@ -134,12 +129,10 @@
         window.Seating.loadInvigilators, "Invigilator added.", e.target);
     });
 
-    /* Duties + check-in */
     U.$("#allocateDutiesBtn").addEventListener("click", window.Seating.allocateDuties);
     U.$("#checkinNextBtn").addEventListener("click", window.Seating.checkinNext);
     U.$("#checkinResetBtn").addEventListener("click", window.Seating.checkinReset);
 
-    /* Relief forms + route */
     U.$("#centerForm").addEventListener("submit", function (e) {
       e.preventDefault();
       window.Seating.createAndReload("/api/relief/centers", U.formData(e.target),
@@ -155,10 +148,8 @@
       window.Relief.findRoute(U.$("#routeSource").value, U.$("#routeTarget").value);
     });
 
-    /* Dispatch */
     U.$("#dispatchRefresh").addEventListener("click", function () { window.Relief.loadDispatch(); });
 
-    /* Reports: CSV blob download */
     U.$("#csvSeatingBtn").addEventListener("click", function () {
       Api.download("/api/reports/seating.csv", "allocatex-seating.csv")
         .then(function () { U.toast("Seating CSV downloaded.", "success"); })
@@ -171,7 +162,6 @@
     });
     U.$("#printReportBtn").addEventListener("click", function () { window.print(); });
 
-    /* Delegated delete + dispatch buttons (rendered dynamically) */
     document.addEventListener("click", function (e) {
       var del = e.target.closest("[data-del]");
       if (del) {
@@ -202,9 +192,30 @@
     else if (resource === "/api/relief/villages") window.Relief.loadVillages();
   }
 
+  /* Optional About photo; initials remain when none is present. */
+  function loadDeveloperPhoto() {
+    var avatar = U.$(".about-avatar");
+    if (!avatar || !window.fetch) return;
+    fetch("/api/developer-photo")
+      .then(function (res) {
+        if (res.status !== 200) return null;
+        return res.blob();
+      })
+      .then(function (blob) {
+        if (!blob) return;
+        var img = document.createElement("img");
+        img.src = URL.createObjectURL(blob);
+        img.alt = "Muhammad Fouz Khan";
+        img.onerror = function () { img.remove(); };
+        avatar.appendChild(img);
+      })
+      .catch(function () {});
+  }
+
   function init() {
     bind();
     showApp();
+    loadDeveloperPhoto();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

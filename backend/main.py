@@ -4,7 +4,7 @@ Run:  uvicorn backend.main:app --reload --port 8000
 """
 
 from fastapi import FastAPI
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .config import APP_NAME, FRONTEND_DIR, get_db_path
@@ -28,8 +28,7 @@ def create_app(db_path=None):
     conn = get_connection(app.state.db_path)
     try:
         seed_if_empty(conn)
-        # Points added by older builds may have no road edge; connect them
-        # to the hub so graph/MST/route never fail on a disconnected node.
+        # Connect points without road edges to the hub.
         ensure_road_connectivity(conn)
     finally:
         conn.close()
@@ -41,6 +40,18 @@ def create_app(db_path=None):
     @app.get("/api/health")
     def health():
         return {"status": "ok", "app": APP_NAME}
+
+    @app.get("/api/developer-photo")
+    def developer_photo():
+        """Optional About-page photo (frontend/assets/developer-photo.jpg).
+
+        Returns 204 when no photo file exists so the frontend can keep the
+        initials fallback without a 404 error in the browser console.
+        """
+        photo = FRONTEND_DIR / "assets" / "developer-photo.jpg"
+        if photo.exists():
+            return FileResponse(photo, media_type="image/jpeg")
+        return Response(status_code=204)
 
     @app.get("/")
     def index():

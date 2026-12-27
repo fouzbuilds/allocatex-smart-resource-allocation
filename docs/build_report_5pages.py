@@ -193,7 +193,6 @@ def centered(text, size, bold=False, color=BLACK, italic=False, after=4):
     return paragraph
 
 
-# Footer
 footer_paragraph = section.footer.paragraphs[0]
 footer_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
 footer_paragraph.paragraph_format.space_after = Pt(0)
@@ -211,7 +210,6 @@ run.font.name = "Calibri"
 run.font.size = Pt(8.5)
 run.font.color.rgb = GREY
 
-# ================= PAGE 1: TITLE + ABSTRACT =================
 if os.path.exists(LOGO):
     paragraph = doc.add_paragraph()
     paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -261,7 +259,6 @@ para(
 
 doc.add_page_break()
 
-# ================= PAGE 2: PROBLEM / OBJECTIVES / FEATURES =================
 doc.add_heading("1. Problem, Objectives and Features", 1)
 doc.add_heading("1.1 Problem statement", 2)
 para(
@@ -309,7 +306,6 @@ para(
 
 doc.add_page_break()
 
-# ================= PAGE 3: ARCHITECTURE / MODULES / DB / API =================
 doc.add_heading("2. Architecture, Modules, Database and API", 1)
 para(
     "AllocateX is a real full-stack application, not a single HTML file. The frontend, backend, "
@@ -375,7 +371,6 @@ para(
 
 doc.add_page_break()
 
-# ================= PAGE 4: DATA STRUCTURES =================
 doc.add_heading("3. Data Structures and Algorithms", 1)
 para(
     "Each structure below is implemented in the backend and used by a real feature. The table states "
@@ -411,7 +406,6 @@ bullets([
 
 doc.add_page_break()
 
-# ================= PAGE 5: TESTING / LIMITATIONS / FUTURE / CONCLUSION =================
 doc.add_heading("4. Testing, Limitations and Conclusion", 1)
 doc.add_heading("4.1 Testing and results", 2)
 para("The complete system was tested through automated tests and live API checks. All 25 tests passed.")

@@ -52,7 +52,7 @@ def test_graph_dijkstra_and_mst():
     assert path == ["A", "C", "B", "D"] and dist == 4
     assert dijkstra(g, "A", "Z") == (None, None)
     edges, total = kruskal_mst(g)
-    assert len(edges) == 3 and total == 4  # A-C 1, C-B 2, B-D 1
+    assert len(edges) == 3 and total == 4
 
 
 def test_bst_sorted_order():

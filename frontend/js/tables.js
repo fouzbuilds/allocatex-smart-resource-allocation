@@ -1,6 +1,4 @@
-/* AllocateX tables — safe generic table renderer. Global: window.Tables
-   Columns: [{label, key} | {label, render(row) -> html}]
-   Cell values from `key` are always HTML-escaped; render() must escape itself. */
+/* AllocateX table renderer. Global: window.Tables */
 (function () {
   "use strict";
   var U = window.Utils;

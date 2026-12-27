@@ -42,7 +42,6 @@ def arrow(d, x0, y, x1):
     d.line([(x0,y),(x1-18,y)], fill="#0057FF", width=9)
     d.polygon([(x1-22,y-17),(x1,y),(x1-22,y+17)], fill="#0057FF")
 
-# ---------- Diagram 1: architecture ----------
 def diag_arch():
     W,H = 1800,430
     im = Image.new("RGB",(W,H),"white"); d = ImageDraw.Draw(im)
@@ -55,7 +54,6 @@ def diag_arch():
     bw,bh,gap,y = 380,240,70,70
     x = 35
     for i,(t,fill) in enumerate(boxes):
-        # hard shadow
         rr(d,(x+12,y+12,x+bw+12,y+bh+12),"#0A0A0A",outline="#0A0A0A")
         rr(d,(x,y,x+bw,y+bh),fill)
         center(d,(x,y,x+bw,y+bh),t,font(40),fill="white" if fill in ("#0057FF","#0A0A0A") else "#0A0A0A",spacing=10)
@@ -64,7 +62,6 @@ def diag_arch():
     center(d,(0,345,W,425),"Browser  →  Bearer-token auth + RBAC  →  hand-written data structures  →  persistent data",font(34,False),fill="#333333")
     p=f"{IMG}/arch.png"; im.save(p); return p
 
-# ---------- Diagram 2: seating grid ----------
 def diag_seat():
     W,H = 1800,520
     im = Image.new("RGB",(W,H),"white"); d = ImageDraw.Draw(im)
@@ -84,7 +81,6 @@ def diag_seat():
     center(d,(0,478,W,520),"Graph adjacency check: no same-section student sits left / right / front / back  →  0 clashes",font(32,False),fill="#0057FF")
     p=f"{IMG}/seat.png"; im.save(p); return p
 
-# ---------- Diagram 3: relief graph ----------
 def diag_relief():
     W,H = 1800,560
     im = Image.new("RGB",(W,H),"white"); d = ImageDraw.Draw(im)
@@ -116,7 +112,6 @@ def diag_relief():
         center(d,(x-w//2,y-h//2,x+w//2,y+h//2),name,font(29),fill=tc,spacing=4)
     p=f"{IMG}/relief.png"; im.save(p); return p
 
-# ---------- Diagram 4: workflow ----------
 def diag_flow():
     W,H = 1800,300
     im = Image.new("RGB",(W,H),"white"); d = ImageDraw.Draw(im)
@@ -135,7 +130,6 @@ def diag_flow():
 
 ARCH, SEAT, RELIEF, FLOW = diag_arch(), diag_seat(), diag_relief(), diag_flow()
 
-# ---------- DOCX helpers ----------
 doc = Document()
 sec = doc.sections[0]
 sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
@@ -232,7 +226,6 @@ def footer():
 
 footer()
 
-# ================= PAGE 1 — COVER =================
 t = doc.add_table(rows=1, cols=1); shade(t.rows[0].cells[0], BLACK); borders(t, BLACK, "18")
 cell_text(t.rows[0].cells[0], "UNIVERSITY OF LAYYAH  ·  DEPARTMENT OF COMPUTER SCIENCE", 11, True, WHITE, WD_ALIGN_PARAGRAPH.CENTER)
 
@@ -249,7 +242,6 @@ para("AllocateX", 46, True, BLACK, WD_ALIGN_PARAGRAPH.CENTER, after=0)
 para("SMART RESOURCE ALLOCATION SYSTEM", 16, True, BLUE, WD_ALIGN_PARAGRAPH.CENTER, after=1)
 para("Using Data Structures  ·  Exam Seating  +  Flood Relief Dispatch", 11.5, True, BLACK, WD_ALIGN_PARAGRAPH.CENTER, after=7)
 
-# stat chips 3x2
 stats = [("83","source files"),("2","working modules"),("12","data structures"),
          ("25 / 25","tests passed"),("60","students allocated"),("0","seating clashes")]
 t = doc.add_table(rows=2, cols=3); t.alignment=WD_TABLE_ALIGNMENT.CENTER; t.autofit=False
@@ -290,7 +282,6 @@ para("CONTENTS   1 Problem & Objectives   ·   2 Features   ·   3 Architecture 
      9, True, BLUE, WD_ALIGN_PARAGRAPH.CENTER, after=0)
 doc.add_page_break()
 
-# ================= PAGE 2 — PROBLEM + FEATURES =================
 heading("1", "Problem Statement & Objectives")
 rich([("Exam offices still make seating plans by hand: same-section students end up side by side, invigilator duties are uneven, and finding one student's seat wastes exam-morning time. In a flood, relief teams face the same shape of problem — limited stock, many villages, and no clear answer to ", False, BLACK),
       ("who gets aid first and by which road?", True, BLACK),
@@ -323,7 +314,6 @@ table(["Who uses it", "Their daily win"], [
 ], widths=[5.4,13.1], size=9.6)
 doc.add_page_break()
 
-# ================= PAGE 3 — ARCHITECTURE =================
 heading("3", "System Architecture")
 image(ARCH, 18.3)
 caption("Figure 2 — Request flow: browser → REST API → services with hand-written data structures → SQLite.")
@@ -354,7 +344,6 @@ table(["Project structure (83 files)", "Contents"], [
 ], widths=[6.2,12.3], size=9.6)
 doc.add_page_break()
 
-# ================= PAGE 4 — DATA STRUCTURES =================
 heading("5", "Data Structures — Where Each One Works")
 table(["Structure", "Used for in AllocateX", "Complexity"], [
     ["Hash Map","Roll-number → seat lookup, hash bucket shown live","O(1) avg"],
@@ -381,7 +370,6 @@ table(["Algorithm spotlight", "In one line"], [
 ], widths=[5.4,13.1], size=9.6)
 doc.add_page_break()
 
-# ================= PAGE 5 — TESTING + CONCLUSION =================
 heading("6", "Testing & Results")
 table(["Test area", "Result"], [
     ["Automated test suite","25 tests run — 25 passed (data structures, API, seating, relief)"],

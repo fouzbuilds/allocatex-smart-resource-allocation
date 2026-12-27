@@ -12,7 +12,6 @@ from . import paginate
 router = APIRouter(prefix="/api/relief", tags=["relief"])
 
 
-# ---- centers CRUD ----
 @router.get("/centers")
 def list_centers(search: str = "", sort: str = "name", page: int = 1,
                  page_size: int = 100, conn=Depends(get_db),
@@ -58,7 +57,6 @@ def delete_center(center_id: int, conn=Depends(get_db), user=Depends(require_adm
     return {"deleted": True, "id": center_id}
 
 
-# ---- villages CRUD ----
 @router.get("/villages")
 def list_villages(search: str = "", sort: str = "name", page: int = 1,
                   page_size: int = 100, conn=Depends(get_db),
@@ -104,7 +102,6 @@ def delete_village(village_id: int, conn=Depends(get_db), user=Depends(require_a
     return {"deleted": True, "id": village_id}
 
 
-# ---- graph / route / mst ----
 @router.get("/graph")
 def graph(conn=Depends(get_db), user=Depends(get_current_user)):
     return relief_engine.graph_payload(conn)

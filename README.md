@@ -47,7 +47,7 @@ the course.
 - **Full Stack** — Python FastAPI backend, SQLite database, and a separate
   HTML, CSS, and JavaScript frontend. The dashboard opens directly with no
   login required.
-- **Tested** — 34 automated backend tests cover the data structures,
+- **Tested** — 35 automated backend tests cover the data structures,
   seating, relief dispatch, and visualiser endpoints.
 
 ## Data Structures Used
@@ -77,7 +77,7 @@ feature, not only demonstrated in isolation.
 | Database | SQLite |
 | Frontend | HTML, CSS, JavaScript (no framework, no CDN) |
 | Charts | Hand-written canvas charts |
-| Tests | Pytest, 34 tests |
+| Tests | Pytest, 35 tests |
 
 ## Run Instructions
 
@@ -114,7 +114,7 @@ docker compose up --build
 python3 -m pytest backend/tests -q
 ```
 
-Expected result: **34 passed**.
+Expected result: **35 passed**.
 
 ## Project Structure
 

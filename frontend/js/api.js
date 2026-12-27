@@ -1,4 +1,4 @@
-/* AllocateX API client — JSON and CSV blob download. Direct access, no login. Global: window.Api */
+/* AllocateX API client. Global: window.Api */
 (function () {
   "use strict";
 

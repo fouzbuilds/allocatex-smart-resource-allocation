@@ -18,7 +18,6 @@ BLACK = RGBColor(0, 0, 0)
 
 doc = Document()
 
-# --- page setup A4, narrow-ish margins ---
 for s in doc.sections:
     s.page_width = Inches(8.27); s.page_height = Inches(11.69)
     s.top_margin = Inches(0.7); s.bottom_margin = Inches(0.7)
@@ -100,7 +99,6 @@ def numbered(items, size=12):
         p.paragraph_format.space_after = Pt(3)
         r = p.add_run(it); r.font.size = Pt(size)
 
-# footer with page number
 footer = doc.sections[0].footer
 fp = footer.paragraphs[0]; fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
 r = fp.add_run("AllocateX — CS-511 Data Structures  |  Muhammad Fouz Khan (BSAIM-A-25-48)  |  Page ")
@@ -108,7 +106,6 @@ r.font.size = Pt(9); r.font.color.rgb = RGBColor(0x44, 0x44, 0x44)
 fld = OxmlElement("w:fldSimple"); fld.set(qn("w:instr"), "PAGE")
 fp._p.append(fld)
 
-# ================= TITLE PAGE =================
 for _ in range(2): doc.add_paragraph()
 if os.path.exists(LOGO):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -139,11 +136,9 @@ add_table(["Field", "Details"], [
     ["University", "University of Layyah"],
     ["Date", "28 December 2026"],
 ], widths=[2.2, 4.3], font=12)
-# hide the empty header row look: shade it white by recolouring runs (kept simple)
 
 doc.add_page_break()
 
-# ================= ABSTRACT =================
 doc.add_heading("Abstract", 1)
 para("AllocateX is a smart resource allocation system that applies the core data structures of "
      "CS-511 to two real-world allocation problems. The first module, Exam Seating & Invigilation "
@@ -164,7 +159,6 @@ para("The system is a full-stack web application (FastAPI + SQLite backend, vani
 para("data structures, hash map, priority queue, graph, Dijkstra, Kruskal, MST, queue, trie, "
      "resource allocation, exam seating, flood relief.", bold_prefix="Keywords: ")
 
-# ================= 1 INTRODUCTION =================
 doc.add_heading("1. Introduction", 1)
 para("Resource allocation is a recurring problem in institutions and in disaster management. "
      "Every semester, an examination office must seat hundreds of students in a handful of rooms, "
@@ -179,7 +173,6 @@ para("AllocateX brings both problems into one system because they share the same
      "Building one system with two modules shows how the same toolbox of structures solves "
      "different domains.")
 
-# ================= 2 PROBLEM =================
 doc.add_heading("2. Problem Statement", 1)
 doc.add_heading("2.1 Exam seating", 2)
 para("Manual seating plans are slow to prepare, hard to verify, and easy to get wrong. Students "
@@ -196,7 +189,6 @@ para("In both cases the missing ingredient is not effort but structure: no index
      "no priority ordering, no graph model of the roads, and no persistent record. AllocateX "
      "addresses each gap with a specific data structure.")
 
-# ================= 3 OBJECTIVES =================
 doc.add_heading("3. Objectives", 1)
 numbered([
     "Generate a fair, reproducible exam seating plan that minimises same-section neighbours and reports any remaining clashes honestly.",
@@ -211,7 +203,6 @@ numbered([
     "Demonstrate each CS-511 data structure inside a working feature with its complexity stated.",
 ])
 
-# ================= 4 SCOPE =================
 doc.add_heading("4. Scope", 1)
 para("The project covers two allocation modules on one platform, with authentication, a dashboard, "
      "reports and a data-structures reference panel. It is designed for classroom and "
@@ -220,7 +211,6 @@ para("The project covers two allocation modules on one platform, with authentica
      "vehicle-capacity routing, SMS notifications and multi-district coordination are outside "
      "the current scope and are listed under Future Work.")
 
-# ================= 5 FEATURES =================
 doc.add_heading("5. Features", 1)
 doc.add_heading("5.1 Module 1 — Exam Seating & Invigilation Allocation", 2)
 bullets([
@@ -250,7 +240,6 @@ bullets([
     "Responsive neo-brutalist interface (white background, black borders, electric-blue accents), no external fonts, images or CDN assets; all user data is HTML-escaped before rendering (XSS protection).",
 ])
 
-# ================= 6 ARCHITECTURE =================
 doc.add_heading("6. System Architecture", 1)
 para("AllocateX follows a simple three-layer full-stack architecture. The frontend is a "
      "single-page application in vanilla HTML, CSS and JavaScript, split into small modules "
@@ -266,7 +255,6 @@ add_table(["Layer", "Technology", "Responsibility"], [
 ], widths=[1.4, 2.0, 3.1])
 para("Run command: uvicorn backend.main:app --port 8000, then open http://localhost:8000 in the browser.")
 
-# ================= 7 MODULES =================
 doc.add_heading("7. System Modules", 1)
 add_table(["Module", "What it does"], [
     ["Authentication & Roles", "Login, token session, admin/operator/viewer access control"],
@@ -282,7 +270,6 @@ add_table(["Module", "What it does"], [
     ["Data Structures Panel", "Where each structure is used, with complexities"],
 ], widths=[2.2, 4.3])
 
-# ================= 8 DATA STRUCTURES =================
 doc.add_heading("8. Data Structures and Algorithms", 1)
 para("Every structure from the CS-511 syllabus is used by a genuine feature, not demonstrated "
      "in isolation. The table below states where each one works and its complexity.")
@@ -309,7 +296,6 @@ bullets([
     ("Trie: ", "prefix search (“type BSAIM-A-25-4…”) costs depend on the typed prefix, not on the number of students."),
 ])
 
-# ================= 9 DATABASE =================
 doc.add_heading("9. Database Design", 1)
 add_table(["Table", "Key fields", "Purpose"], [
     ["users", "id, username, password hash, role", "Authentication and role-based access"],
@@ -329,7 +315,6 @@ para("Relationships: a seating row links one student to one room seat; a duty li
      "two invigilators; a dispatch links one village to one centre; roads connect named "
      "locations (centres and villages) as graph edges.")
 
-# ================= 10 API =================
 doc.add_heading("10. API Summary", 1)
 para("All endpoints except login/register require an Authorization: Bearer <token> header.")
 add_table(["Method", "Endpoint", "Purpose"], [
@@ -360,7 +345,6 @@ add_table(["Method", "Endpoint", "Purpose"], [
     ["GET", "/api/reports/dispatches.csv", "Dispatch history CSV export"],
 ], widths=[1.6, 2.5, 2.4], font=9.5)
 
-# ================= 11 UI =================
 doc.add_heading("11. User Interface Design", 1)
 para("The interface uses a neo-brutalist theme — white background, black borders and text, "
      "electric-blue accents, hard offset shadows — chosen for clarity on a projector during the "
@@ -369,7 +353,6 @@ para("The interface uses a neo-brutalist theme — white background, black borde
      "notifications, a loading indicator, and empty/error states for every section. A dedicated "
      "print stylesheet hides navigation and controls so the seating plan and reports print cleanly.")
 
-# ================= 12 TESTING =================
 doc.add_heading("12. Testing and Results", 1)
 para("The system was tested end to end against the running application. In total, "
      "25 tests were run and all 25 passed. Key verified results:")
@@ -407,7 +390,6 @@ para("Together with the additional module-level checks (dashboard alerts, invent
      "trie prefix search, graph view, reports summary and role gating), the full test run "
      "totalled 25 tests, all passing.")
 
-# ================= 13 LIMITATIONS =================
 doc.add_heading("13. Limitations", 1)
 bullets([
     "Seating placement is greedy, not optimal: with very tight capacity or one dominant section, some same-section clashes can remain. They are reported honestly, not hidden. A backtracking or simulated-annealing solver could reduce them further at higher computational cost.",
@@ -417,7 +399,6 @@ bullets([
     "The BST is unbalanced; in the worst case (already-sorted insertions) it can degrade to O(n). An AVL or red-black tree would guarantee O(log n).",
 ])
 
-# ================= 14 FUTURE =================
 doc.add_heading("14. Future Work", 1)
 bullets([
     "Balanced tree (AVL) for the student index and a stronger seating optimiser.",
@@ -429,7 +410,6 @@ bullets([
     "Deployment with PostgreSQL, HTTPS and stricter password policies.",
 ])
 
-# ================= 15 CONCLUSION =================
 doc.add_heading("15. Conclusion", 1)
 para("AllocateX demonstrates that data structures are not exam-only theory: a hash map ends the "
      "notice-board crowd, a queue makes check-in fair, a priority queue makes relief humane, and "

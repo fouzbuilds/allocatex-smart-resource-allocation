@@ -11,8 +11,7 @@ EXPECTED_SLUGS = [
     "dijkstra-mst", "hashing", "sorting", "searching",
 ]
 
-# Sir's mandatory topics added after the first 14 (dijkstra-mst kept
-# for compatibility; array/linked-list/sorting/searching are extras).
+# Required topics plus compatibility and extra topics.
 NEW_SLUGS = [
     "stack-queue-implementation", "tree-types", "binary-tree",
     "infix-prefix-postfix", "mst", "dijkstra",
@@ -90,7 +89,6 @@ def test_new_sir_topics_complexity_and_session_save(client):
                          headers=headers)
         assert one.status_code == 200, slug
         assert one.json()["topic"] == slug and one.json()["rows"]
-        # schema Literal accepts the new slug for a saved session
         assert save(client, headers, topic=slug)["topic"] == slug
     progress = client.get("/api/visualizer/progress",
                           headers=headers).json()
@@ -99,7 +97,7 @@ def test_new_sir_topics_complexity_and_session_save(client):
 
 
 def test_save_and_list_sessions_direct_access(client):
-    viewer = auth(client, "viewer", "viewer123")  # viewer may practise
+    viewer = auth(client, "viewer", "viewer123")
     operator = auth(client, "operator", "operator123")
 
     saved = save(client, viewer, topic="bst", operations=5,
@@ -112,7 +110,6 @@ def test_save_and_list_sessions_direct_access(client):
 
     listed = client.get("/api/visualizer/sessions").json()
     assert listed["total"] == 3
-    # newest first, all in the shared direct-access demo context
     assert [s["topic"] for s in listed["items"]] == ["queue", "stack", "bst"]
     assert all(s["user_id"] == saved["user_id"] for s in listed["items"])
 
@@ -134,7 +131,7 @@ def test_progress_summary_per_topic(client):
     save(client, viewer, topic="bst", operations=5)
     save(client, viewer, topic="bst", operations=4)
     save(client, viewer, topic="sorting", operations=6)
-    save(client, operator, topic="bst", operations=99)  # shared demo context
+    save(client, operator, topic="bst", operations=99)
 
     progress = client.get("/api/visualizer/progress", headers=viewer).json()
     assert progress["topics_practiced"] == 2
@@ -164,7 +161,6 @@ def test_invalid_topic_and_negative_operations_rejected(client):
     negative = client.post("/api/visualizer/sessions", headers=headers,
                            json={"topic": "stack", "operations": -1})
     assert negative.status_code == 422
-    # defaults: operations/state optional
     minimal = client.post("/api/visualizer/sessions", headers=headers,
                           json={"topic": "hashing"})
     assert minimal.status_code == 200

@@ -8,6 +8,7 @@ experience; roll lookup uses a HashMap; check-in uses a Queue.
 """
 
 import random
+import threading
 from collections import defaultdict
 
 from ..datastructures import Graph, HashMap, PriorityQueue, Queue, quick_sort
@@ -16,6 +17,9 @@ from ..models.room import RoomRepo
 from ..models.seating import SeatAssignment, assignments_for_plan, latest_plan, save_plan
 from ..models.student import StudentRepo
 from . import activity_service
+
+# Serialises plan generation and duty allocation within this process.
+_write_lock = threading.RLock()
 
 
 def _interleave(students, seed):
@@ -55,7 +59,7 @@ def _count_clashes(placed):
     return clashes
 
 
-def generate_plan(conn, seed=None):
+def _generate_plan(conn, seed=None):
     seed = 42 if seed is None else seed
     students = StudentRepo.all(conn)
     rooms = RoomRepo.all(conn)
@@ -74,8 +78,7 @@ def generate_plan(conn, seed=None):
                 left = placed.get((room["id"], row, col - 1))
                 upper = placed.get((room["id"], row - 1, col))
                 forbidden = {s["section"] for s in (left, upper) if s}
-                # Greedy: seat the section with most students left that does
-                # not clash with left/upper neighbours (keeps balance -> 0 clashes).
+                # Greedy placement avoiding same-section neighbours.
                 counts = defaultdict(int)
                 for s in remaining:
                     counts[s["section"]] += 1
@@ -93,6 +96,11 @@ def generate_plan(conn, seed=None):
         conn, "seating_generate",
         f"Plan {plan_id}: {len(assignments)} allocated, {clashes} clashes")
     return plan_payload(conn, plan_id, unallocated=len(remaining), duties=duties)
+
+
+def generate_plan(conn, seed=None):
+    with _write_lock:
+        return _generate_plan(conn, seed)
 
 
 def plan_payload(conn, plan_id=None, unallocated=None, duties=None):
@@ -128,7 +136,7 @@ def plan_payload(conn, plan_id=None, unallocated=None, duties=None):
     }
 
 
-def allocate_duties(conn):
+def _allocate_duties(conn):
     """Chief = most experienced invigilators first (PriorityQueue)."""
     rooms = RoomRepo.all(conn)
     invigilators = InvigilatorRepo.all(conn)
@@ -157,6 +165,11 @@ def allocate_duties(conn):
                             f"Duties allocated for {len(duties)} rooms")
     return [{"room_name": d["room_name"], "chief": d["chief"],
              "assistant": d["assistant"]} for d in duties]
+
+
+def allocate_duties(conn):
+    with _write_lock:
+        return _allocate_duties(conn)
 
 
 def search_roll(conn, roll):
@@ -202,22 +215,27 @@ class CheckinManager:
     def __init__(self):
         self.waiting = Queue()
         self.checked = []
+        self._lock = threading.RLock()
 
     def reset(self, conn):
-        students = quick_sort(StudentRepo.all(conn), key=lambda s: s["roll"])
-        self.waiting = Queue()
-        for s in students:
-            self.waiting.enqueue(s)
-        self.checked = []
-        return self.state()
+        with self._lock:
+            students = quick_sort(StudentRepo.all(conn), key=lambda s: s["roll"])
+            self.waiting = Queue()
+            for s in students:
+                self.waiting.enqueue(s)
+            self.checked = []
+            return self.state()
 
     def next(self):
-        student = self.waiting.dequeue()
-        if student is not None:
-            self.checked.append(student)
-        state = self.state()
-        state["checked_student"] = student
-        return state
+        with self._lock:
+            student = self.waiting.dequeue()
+            if student is not None:
+                self.checked.append(student)
+            state = self.state()
+            state["checked_student"] = student
+            return state
 
     def state(self):
-        return {"waiting": self.waiting.to_list(), "checked": list(self.checked)}
+        with self._lock:
+            return {"waiting": self.waiting.to_list(),
+                    "checked": list(self.checked)}

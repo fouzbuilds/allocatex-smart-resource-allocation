@@ -2,8 +2,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
-# The 19 visualizer topics; keep in sync with
-# backend/services/visualizer_service.py TOPICS (tests assert the match).
+# Keep in sync with visualizer_service.TOPICS (19 topics).
 VisualizerTopic = Literal[
     "array",
     "linked-list",

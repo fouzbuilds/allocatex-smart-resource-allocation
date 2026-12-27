@@ -1,4 +1,4 @@
-/* AllocateX charts — dependency-free canvas bar chart. Global: window.Charts */
+/* AllocateX canvas charts. Global: window.Charts */
 (function () {
   "use strict";
   var COLORS = ["#2dd4bf", "#f5b544", "#34d399", "#5eead4", "#f59e0b", "#99f6e4"];
@@ -25,7 +25,6 @@
     function draw(progress) {
       ctx.clearRect(0, 0, cssW, cssH);
       ctx.font = "11px 'Segoe UI', system-ui, sans-serif";
-      /* gridlines + y labels */
       for (var g = 0; g <= 4; g++) {
         var y = padT + plotH - (plotH * g / 4);
         ctx.strokeStyle = g === 0 ? "rgba(94,234,212,.55)" : "rgba(94,234,212,.13)";

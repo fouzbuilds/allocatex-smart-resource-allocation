@@ -48,16 +48,14 @@ INVIGILATORS = [
     ("Sana Tariq", "Computer Science", 5),
 ]
 
-# name, location, food, water, medicine, tents
 CENTERS = [
     ("Layyah City", "Layyah City, Main Bazaar Road", 900, 1200, 220, 160),
     ("Kot Sultan", "Kot Sultan, Indus Highway", 520, 700, 130, 90),
     ("Chaubara", "Chaubara, Thal Road", 380, 460, 80, 55),
     ("Karor Lal Esan", "Karor Lal Esan, Karor Road", 460, 580, 95, 70),
-    ("Fateh Pur", "Fateh Pur, Fateh Pur Road", 300, 350, 25, 15),  # low medicine/tents
+    ("Fateh Pur", "Fateh Pur, Fateh Pur Road", 300, 350, 25, 15),
 ]
 
-# name, population, urgency, food, water, medicine, tents needed
 VILLAGES = [
     ("Basti Ahmad Wala", 1450, 10, 220, 300, 60, 45),
     ("Basti Kotla Haji Shah", 980, 9, 160, 210, 45, 32),

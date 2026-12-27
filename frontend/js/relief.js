@@ -1,5 +1,4 @@
-/* AllocateX flood relief module — centres, villages, graph, Dijkstra route,
-   Kruskal MST, priority dispatch. Global: window.Relief */
+/* AllocateX flood relief module. Global: window.Relief */
 (function () {
   "use strict";
   var U = window.Utils, Api = window.Api, T = window.Tables;
@@ -16,7 +15,6 @@
   function idOf(x) { return U.pick(x, ["id", "village_id", "center_id", "centre_id"]); }
   function nameOf(x) { return U.pick(x, ["name", "village_name", "center_name", "centre_name"], "—"); }
 
-  /* ---------- Centres + inventory ---------- */
   var STOCK_FIELDS = [
     ["food", "Food kits"], ["water", "Water (L)"], ["medicine", "Medicine kits"],
     ["tents", "Tents"], ["food_kits", "Food kits"], ["medicine_kits", "Medicine kits"],
@@ -78,7 +76,6 @@
     });
   }
 
-  /* ---------- Villages ---------- */
   function renderVillages(villages) {
     cache.villages = villages;
     U.$("#villagesCount").textContent = villages.length + " villages";
@@ -103,7 +100,6 @@
     });
   }
 
-  /* ---------- Graph / route / MST ---------- */
   function nodeLabel(n) {
     if (typeof n === "string" || typeof n === "number") return String(n);
     return String(U.pick(n, ["name", "id", "label"], "—"));
@@ -209,7 +205,6 @@
     });
   }
 
-  /* ---------- Dispatch ---------- */
   function renderPlan(items) {
     U.$("#dispatchPlanWrap").innerHTML = T.renderTable([
       { label: "#", render: function (v, i) { return ""; } },
@@ -230,7 +225,6 @@
           return '<button type="button" class="btn btn-small btn-primary" data-write data-dispatch="' +
             U.esc(id) + '">Dispatch ➤</button>'; } }
     ], items, "Dispatch plan is empty — no villages waiting for relief.");
-    /* Fill rank numbers (priority queue order) after render. */
     U.$$("#dispatchPlanWrap tbody tr").forEach(function (tr, i) {
       if (tr.cells[0]) tr.cells[0].innerHTML = '<span class="badge ' + (i === 0 ? "badge-danger" : "") + '">' + (i + 1) + "</span>";
     });

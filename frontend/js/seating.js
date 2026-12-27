@@ -1,11 +1,9 @@
-/* AllocateX seating module — plan grids, seat search, students/rooms/
-   invigilators CRUD, duties, check-in queue. Global: window.Seating */
+/* AllocateX seating module. Global: window.Seating */
 (function () {
   "use strict";
   var U = window.Utils, Api = window.Api, T = window.Tables;
   var state = { page: 1, pageSize: 20, search: "", sort: "", total: 0, highlightRoll: "" };
 
-  /* ---------- Seating plan ---------- */
   function sectionClass(section, map) {
     if (!section) return "";
     if (!(section in map)) map[section] = Object.keys(map).length % 6;
@@ -141,13 +139,12 @@
         "<div><small>Hash Bucket</small><strong class=\"mono\">" +
           U.esc(U.pick(d, ["hash_bucket", "bucket"], "—")) + "</strong></div>" +
         "</div><h5>Neighbours</h5>" + nbHtml + "</div>";
-      loadPlan(); /* re-render to highlight the found seat */
+      loadPlan();
     }).catch(function (err) {
       el.innerHTML = U.errorHtml(err.message);
     });
   }
 
-  /* ---------- Students / Rooms / Invigilators CRUD ---------- */
   function itemsOf(data) {
     if (Array.isArray(data)) return { items: data, total: data.length };
     return { items: (data && data.items) || [], total: (data && data.total) || ((data && data.items) || []).length };
@@ -214,7 +211,6 @@
     }).catch(function (err) { U.toast(err.message, "error"); });
   }
 
-  /* ---------- Duties ---------- */
   function personName(p) {
     if (!p) return "—";
     if (typeof p === "string") return p;
@@ -244,7 +240,6 @@
     }).catch(function (err) { U.toast(err.message, "error"); });
   }
 
-  /* ---------- Check-in queue ---------- */
   function personLine(p, front) {
     var name = typeof p === "string" ? p : U.pick(p, ["name"], "—");
     var roll = typeof p === "object" && p ? U.pick(p, ["roll", "roll_no"], "") : "";
@@ -268,7 +263,15 @@
     U.applyRoleGating(document);
   }
   function loadCheckin() {
-    return Api.get("/api/seating/checkin").then(renderCheckin).catch(function (err) {
+    return Api.get("/api/seating/checkin").then(function (data) {
+      /* Initialise an empty check-in queue on first load. */
+      var waiting = (data && data.waiting) || [];
+      var checked = (data && data.checked) || [];
+      if (!waiting.length && !checked.length) {
+        return Api.post("/api/seating/checkin/reset", {}).then(renderCheckin);
+      }
+      renderCheckin(data);
+    }).catch(function (err) {
       U.$("#waitingList").innerHTML = U.errorHtml(err.message);
     });
   }
@@ -277,7 +280,8 @@
       if (data && (data.waiting || data.checked)) renderCheckin(data);
       else loadCheckin();
       var who = data && U.pick(data, ["checked_student", "checked_in", "student", "next"], null);
-      U.toast(who ? "Checked in: " + personName(who) : "Next student checked in.", "success");
+      if (who) U.toast("Checked in: " + personName(who), "success");
+      else U.toast("Queue is empty — nobody left to check in.", "error");
     }).catch(function (err) { U.toast(err.message, "error"); });
   }
   function checkinReset() {
