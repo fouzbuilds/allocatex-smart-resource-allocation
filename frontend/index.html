@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AllocateX — Smart Resource Allocation System</title>
+<meta name="description" content="AllocateX: Exam Seating & Invigilation Allocation and Flood Relief Resource Dispatch for Layyah, powered by Data Structures.">
+<link rel="icon" type="image/png" href="/static/assets/university-of-layyah-logo.png">
+<link rel="stylesheet" href="/static/css/theme.css">
+<link rel="stylesheet" href="/static/css/layout.css">
+<link rel="stylesheet" href="/static/css/components.css">
+<link rel="stylesheet" href="/static/css/print.css">
+<link rel="stylesheet" href="/static/css/visualizer.css">
+</head>
+<body>
+
+<!-- ================= APP SHELL (direct dashboard, no login) ================= -->
+<div id="appView" class="app-shell">
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-brand">
+      <span class="uni-logo-badge uni-logo-sidebar"><img src="/static/assets/university-of-layyah-logo.png" alt="University of Layyah logo"></span>
+      <div><strong>Allocate<span>X</span></strong><small class="uni-name">University of Layyah</small><small><span class="live-dot"></span>Allocation Studio · Live</small></div>
+    </div>
+    <nav class="side-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-view="dashboard"><span class="nav-ico">▦</span>Dashboard</button>
+      <button class="nav-btn" data-view="seating"><span class="nav-ico">▤</span>Exam Seating</button>
+      <button class="nav-btn" data-view="students"><span class="nav-ico">☰</span>Students &amp; Rooms</button>
+      <button class="nav-btn" data-view="invigilators"><span class="nav-ico">✓</span>Invigilators &amp; Check-in</button>
+      <p class="nav-label">Flood Relief — Layyah</p>
+      <button class="nav-btn" data-view="relief"><span class="nav-ico">◎</span>Flood Relief</button>
+      <button class="nav-btn" data-view="dispatch"><span class="nav-ico">➤</span>Dispatch</button>
+      <p class="nav-label">Learning</p>
+      <button class="nav-btn" data-view="visualizer"><span class="nav-ico">◈</span>DSA Lab</button>
+      <p class="nav-label">System</p>
+      <button class="nav-btn" data-view="reports"><span class="nav-ico">▥</span>Reports</button>
+      <button class="nav-btn" data-view="ds"><span class="nav-ico">⌘</span>Data Structures</button>
+      <button class="nav-btn" data-view="about"><span class="nav-ico">◎</span>About</button>
+    </nav>
+    <div class="sidebar-foot">
+      <p>Hash Map · Queue · Priority Queue<br>Graph · Dijkstra · MST · Trie</p>
+    </div>
+  </aside>
+  <div id="sidebarScrim" class="scrim" hidden></div>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <button id="menuBtn" class="btn btn-small menu-btn" aria-label="Open menu">☰</button>
+      <div class="topbar-title">
+        <div class="breadcrumb">AllocateX / <b id="crumbView">Dashboard</b></div>
+        <h2 id="pageTitle">Dashboard</h2>
+        <p id="pageSub">Overview of seating, invigilation and relief operations</p>
+      </div>
+      <div class="top-search"><input id="globalSearch" type="search" placeholder="Jump to module… seating, relief, DSA Lab" aria-label="Jump to module"></div>
+      <div class="topbar-user"><span class="badge badge-blue">Direct Access</span></div>
+    </header>
+
+    <main class="content">
+
+      <!-- ===== DASHBOARD ===== -->
+      <section id="view-dashboard" class="view active">
+        <div class="hero">
+          <div class="hero-grid">
+            <div>
+              <div class="hero-eyebrow">Module 01 · 02 · 03 — one studio</div>
+              <h3>Allocate smarter,<br><span class="grad">see structures work.</span></h3>
+              <p>Exam seating without clashes, flood relief by shortest route, and every main Data Structure animated step by step — real allocation, not just diagrams.</p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" data-goto="seating">⚡ Generate Seating</button>
+                <button class="btn btn-dark" data-goto="visualizer">◈ Open DSA Lab</button>
+                <button class="btn" data-goto="relief">◎ Relief Routes</button>
+              </div>
+            </div>
+            <aside class="insight-panel" aria-label="Studio insights">
+              <div class="uni-hero-brand">
+                <span class="uni-logo-badge uni-logo-hero"><img src="/static/assets/university-of-layyah-logo.png" alt="University of Layyah logo"></span>
+                <div><strong>University of Layyah</strong><small>Department of Computer Science · CS-511</small></div>
+              </div>
+              <h4>Studio Insights</h4>
+              <ul>
+                <li>Hash Map finds any seat in O(1) average time</li>
+                <li>Priority Queue serves the most urgent village first</li>
+                <li>Dijkstra + Kruskal keep relief routes cheapest</li>
+                <li>Queue in DSA Lab: Simple · Circular · Priority tabs</li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <div class="module-grid">
+          <button class="module-card" data-goto="seating"><span class="mod-ico">▤</span><h4>Exam Seating</h4><p>Clash-free seat plans, invigilator duties and FIFO check-in.</p><span class="mod-go">Open module →</span></button>
+          <button class="module-card" data-goto="relief"><span class="mod-ico">◎</span><h4>Flood Relief — Layyah</h4><p>Inventory, urgent villages, shortest routes and dispatch.</p><span class="mod-go">Open module →</span></button>
+          <button class="module-card" data-goto="visualizer"><span class="mod-ico">◈</span><h4>DSA Lab</h4><p>Stack, Queue, Tree, Graph, Hashing, BST, Dijkstra — animated.</p><span class="mod-go">Open module →</span></button>
+        </div>
+        <div class="view-head">
+          <h3>Operations Overview</h3>
+          <button class="btn btn-small" id="dashRefresh">↻ Refresh</button>
+        </div>
+        <div id="dashStats" class="stat-grid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h4>Seat Utilisation</h4><span class="badge">Canvas Chart</span></div>
+            <canvas id="seatsChart" height="220" aria-label="Seats filled versus empty chart"></canvas>
+            <p id="seatsChartNote" class="muted"></p>
+          </div>
+          <div class="card">
+            <div class="card-head"><h4>System Counts</h4><span class="badge">Live API</span></div>
+            <canvas id="countsChart" height="220" aria-label="System counts chart"></canvas>
+            <p class="muted">Students · Rooms · Invigilators · Centres · Villages · Dispatches</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-head"><h4>⚠ Low Inventory</h4></div>
+            <div id="lowStockList"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h4>🚨 Urgent Villages</h4></div>
+            <div id="urgentVillages"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h4>Recent Activity</h4></div>
+            <div id="recentActivity"></div>
+          </div>
+        </div>
+        <div id="dashClashes"></div>
+      </section>
+
+      <!-- ===== EXAM SEATING ===== -->
+      <section id="view-seating" class="view">
+        <div class="view-head">
+          <h3>Exam Seating Plan</h3>
+          <div class="head-actions">
+            <label class="inline-label">Seed
+              <input id="seedInput" type="number" value="42" min="0" step="1">
+            </label>
+            <button class="btn btn-primary" id="generateBtn" data-write>⚡ Generate Seating</button>
+            <button class="btn" id="printPlanBtn">🖨 Print Plan</button>
+          </div>
+        </div>
+        <p class="muted">Same-section students are kept apart (no same-section neighbours where possible). Seat colours show the student's section. A fixed seed always reproduces the same plan.</p>
+        <div id="seatingSummary" class="stat-grid compact"></div>
+
+        <div class="card">
+          <div class="card-head"><h4>Find My Seat (Hash Map Lookup)</h4><span class="badge badge-blue">O(1) average</span></div>
+          <form id="rollSearchForm" class="inline-form">
+            <input id="rollSearchInput" type="text" placeholder="Enter roll number e.g. BSAIM-A-25-48" required>
+            <button class="btn btn-dark" type="submit">Search Seat</button>
+          </form>
+          <div id="rollResult"></div>
+        </div>
+
+        <div id="roomGrids"></div>
+      </section>
+
+      <!-- ===== STUDENTS & ROOMS ===== -->
+      <section id="view-students" class="view">
+        <div class="view-head"><h3>Students</h3><span class="badge" id="studentsCount"></span></div>
+        <div class="card">
+          <div class="toolbar">
+            <input id="studentSearch" type="search" placeholder="Search name / roll / section…">
+            <select id="studentSort" aria-label="Sort students">
+              <option value="">Sort: default</option>
+              <option value="name">Name A–Z</option>
+              <option value="roll">Roll number</option>
+              <option value="section">Section</option>
+            </select>
+          </div>
+          <div id="studentsTableWrap" class="table-wrap"></div>
+          <div class="pager">
+            <button class="btn btn-small" id="studentsPrev">← Prev</button>
+            <span id="studentsPageInfo" class="muted"></span>
+            <button class="btn btn-small" id="studentsNext">Next →</button>
+          </div>
+        </div>
+        <form id="studentForm" class="card form-card" data-write>
+          <h4>Add Student</h4>
+          <div class="form-grid">
+            <label>Full name<input name="name" required placeholder="Muhammad Fouz Khan"></label>
+            <label>Roll number<input name="roll" required placeholder="BSAIM-A-25-48"></label>
+            <label>Section<input name="section" required placeholder="A"></label>
+            <label>Program<input name="program" placeholder="BSAI" value="BSAI"></label>
+          </div>
+          <button class="btn btn-primary" type="submit">+ Add Student</button>
+        </form>
+
+        <div class="view-head"><h3>Exam Rooms</h3><span class="badge" id="roomsCount"></span></div>
+        <div class="card"><div id="roomsTableWrap" class="table-wrap"></div></div>
+        <form id="roomForm" class="card form-card" data-write>
+          <h4>Add Room</h4>
+          <div class="form-grid">
+            <label>Room name<input name="name" required placeholder="Room 6"></label>
+            <label>Rows<input name="rows" type="number" min="1" max="30" value="6" required></label>
+            <label>Columns<input name="cols" type="number" min="1" max="30" value="8" required></label>
+            <label>Building<input name="building" placeholder="Main Block"></label>
+          </div>
+          <button class="btn btn-primary" type="submit">+ Add Room</button>
+        </form>
+      </section>
+
+      <!-- ===== INVIGILATORS & CHECK-IN ===== -->
+      <section id="view-invigilators" class="view">
+        <div class="view-head"><h3>Invigilators</h3><span class="badge" id="invigCount"></span></div>
+        <div class="card"><div id="invigTableWrap" class="table-wrap"></div></div>
+        <form id="invigForm" class="card form-card" data-write>
+          <h4>Add Invigilator</h4>
+          <div class="form-grid">
+            <label>Full name<input name="name" required placeholder="Dr. Example"></label>
+            <label>Department<input name="department" required placeholder="Computer Science"></label>
+            <label>Experience (years)<input name="experience" type="number" min="0" value="1"></label>
+          </div>
+          <button class="btn btn-primary" type="submit">+ Add Invigilator</button>
+        </form>
+
+        <div class="view-head">
+          <h3>Invigilation Duties</h3>
+          <button class="btn btn-primary" id="allocateDutiesBtn" data-write>Allocate Duties</button>
+        </div>
+        <div class="card"><div id="dutiesWrap" class="table-wrap"></div></div>
+
+        <div class="view-head">
+          <h3>Exam-Day Check-in Queue</h3>
+          <div class="head-actions">
+            <button class="btn" id="checkinResetBtn" data-write>↺ Reset Queue</button>
+            <button class="btn btn-primary" id="checkinNextBtn" data-write>Check In Next →</button>
+          </div>
+        </div>
+        <p class="muted">First-In, First-Out (FIFO): students are checked in exactly in queue order.</p>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h4>Waiting</h4><span class="badge" id="waitingCount"></span></div><div id="waitingList"></div></div>
+          <div class="card"><div class="card-head"><h4>Checked In ✓</h4><span class="badge badge-blue" id="checkedCount"></span></div><div id="checkedList"></div></div>
+        </div>
+      </section>
+
+      <!-- ===== FLOOD RELIEF ===== -->
+      <section id="view-relief" class="view">
+        <div class="view-head"><h3>Relief Centres &amp; Inventory</h3><span class="badge">Layyah District</span></div>
+        <div id="centersWrap"></div>
+        <form id="centerForm" class="card form-card" data-write>
+          <h4>Add Relief Centre</h4>
+          <div class="form-grid">
+            <label>Centre name<input name="name" required placeholder="Layyah Central Relief Centre"></label>
+            <label>Location<input name="location" placeholder="Layyah City"></label>
+            <label>Food kits<input name="food" type="number" min="0" value="100"></label>
+            <label>Tents<input name="tents" type="number" min="0" value="50"></label>
+            <label>Medicine kits<input name="medicine" type="number" min="0" value="40"></label>
+            <label>Water (litres)<input name="water" type="number" min="0" value="1000"></label>
+          </div>
+          <button class="btn btn-primary" type="submit">+ Add Centre</button>
+        </form>
+
+        <div class="view-head"><h3>Affected Villages</h3><span class="badge" id="villagesCount"></span></div>
+        <div class="card"><div id="villagesTableWrap" class="table-wrap"></div></div>
+        <form id="villageForm" class="card form-card" data-write>
+          <h4>Add Village</h4>
+          <div class="form-grid">
+            <label>Village name<input name="name" required placeholder="Basti Example"></label>
+            <label>Population<input name="population" type="number" min="0" value="500"></label>
+            <label>Urgency (1–10)<input name="urgency" type="number" min="1" max="10" value="5" required></label>
+            <label>Food needed<input name="food_needed" type="number" min="0" value="50"></label>
+            <label>Water needed (L)<input name="water_needed" type="number" min="0" value="500"></label>
+            <label>Medicine needed<input name="medicine_needed" type="number" min="0" value="20"></label>
+            <label>Tents needed<input name="tents_needed" type="number" min="0" value="25"></label>
+          </div>
+          <button class="btn btn-primary" type="submit">+ Add Village</button>
+        </form>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h4>Shortest Route Finder</h4><span class="badge badge-blue">Dijkstra</span></div>
+            <form id="routeForm" class="stack-form">
+              <label>From (source)<select id="routeSource" required></select></label>
+              <label>To (village)<select id="routeTarget" required></select></label>
+              <button class="btn btn-dark" type="submit">Find Shortest Route</button>
+            </form>
+            <div id="routeResult"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h4>Minimum Spanning Tree</h4><span class="badge badge-blue">Kruskal</span></div>
+            <p class="muted">Cheapest road network connecting every centre and village.</p>
+            <div id="mstWrap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h4>Road Network (Graph)</h4><span class="badge" id="graphCount"></span></div>
+          <div id="graphWrap" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ===== DISPATCH ===== -->
+      <section id="view-dispatch" class="view">
+        <div class="view-head">
+          <h3>Dispatch Priority Plan</h3>
+          <button class="btn btn-small" id="dispatchRefresh">↻ Refresh Plan</button>
+        </div>
+        <p class="muted">Villages are served from a <strong>Priority Queue</strong>: highest urgency first — not first-come-first-served. Dispatch deducts stock from the nearest centre with inventory.</p>
+        <div class="card"><div id="dispatchPlanWrap" class="table-wrap"></div></div>
+
+        <div class="view-head"><h3>Dispatch History</h3><span class="badge" id="dispatchCount"></span></div>
+        <div class="card"><div id="dispatchHistoryWrap" class="table-wrap"></div></div>
+      </section>
+
+      <!-- ===== REPORTS ===== -->
+      <section id="view-reports" class="view">
+        <div class="view-head">
+          <h3>Reports &amp; Exports</h3>
+          <div class="head-actions">
+            <button class="btn" id="csvSeatingBtn">⬇ Seating CSV</button>
+            <button class="btn" id="csvDispatchBtn">⬇ Dispatches CSV</button>
+            <button class="btn btn-dark" id="printReportBtn">🖨 Print Report</button>
+          </div>
+        </div>
+        <div id="reportStats" class="stat-grid"></div>
+        <div class="card">
+          <div class="card-head"><h4>Summary Detail</h4></div>
+          <div id="reportDetail"></div>
+        </div>
+      </section>
+
+      <!-- ===== DS VISUALIZER (Module 03) ===== -->
+      <section id="view-visualizer" class="view">
+        <p class="muted">Loading DSA Lab…</p>
+      </section>
+
+      <!-- ===== DATA STRUCTURES ===== -->
+      <section id="view-ds" class="view">
+        <div class="view-head"><h3>Data Structures Used in AllocateX</h3><span class="badge badge-blue">CS-511</span></div>
+        <p class="muted">Every structure below is implemented in the backend and used by a real feature — this panel is the viva cheat-sheet.</p>
+        <div id="dsGrid" class="ds-grid"></div>
+      </section>
+
+      <!-- ===== ABOUT ===== -->
+      <section id="view-about" class="view">
+        <div class="hero about-hero">
+          <div class="hero-eyebrow">About AllocateX</div>
+          <h3>Smart Resource Allocation,<br><span class="grad">built with Data Structures.</span></h3>
+          <p>AllocateX is a Data Structures semester project — exam seating without clashes, flood relief dispatch by shortest route, and a DSA Lab where every main structure runs live on screen.</p>
+        </div>
+        <div class="grid-3 about-grid">
+          <div class="card about-card">
+            <div class="card-head"><h4>🎓 Project Developer</h4></div>
+            <div class="about-avatar" aria-label="Muhammad Fouz Khan">
+              <span class="about-initials">FK</span>
+              <!-- Optional developer photo: frontend/assets/developer-photo.jpg -->
+              <img src="/static/assets/developer-photo.jpg" alt="Muhammad Fouz Khan" onerror="this.remove()">
+            </div>
+            <h4 class="about-name">Muhammad Fouz Khan</h4>
+            <p class="muted about-role">Developer — AllocateX</p>
+            <dl class="about-facts">
+              <div><dt>Roll Number</dt><dd>BSAIM-A-25-48</dd></div>
+              <div><dt>Program</dt><dd>BS Artificial Intelligence</dd></div>
+              <div><dt>Semester</dt><dd>3rd Semester</dd></div>
+              <div><dt>Section</dt><dd>Section A</dd></div>
+              <div><dt>University</dt><dd>University of Layyah</dd></div>
+            </dl>
+            <span class="badge badge-blue">Data Structures · CS-511</span>
+            <p class="about-connect">CONNECT WITH ME</p>
+            <a class="btn about-link about-github" href="https://github.com/fouzbuilds" target="_blank" rel="noopener">⌘ GitHub · fouzbuilds ↗</a>
+            <a class="btn about-link about-linkedin" href="https://www.linkedin.com/in/ax-fouz-a7b316454/" target="_blank" rel="noopener">in LinkedIn · Muhammad Fouz Khan ↗</a>
+          </div>
+          <div class="card about-card">
+            <div class="card-head"><h4>🏛 University</h4></div>
+            <span class="uni-logo-badge about-uni-logo"><img src="/static/assets/university-of-layyah-logo.png" alt="University of Layyah logo"></span>
+            <h4 class="about-name">University of Layyah</h4>
+            <p class="muted about-role">Department of Computer Science</p>
+            <dl class="about-facts">
+              <div><dt>Course</dt><dd>CS-511 Data Structures</dd></div>
+              <div><dt>Supervisor</dt><dd>Muhammad Arshad</dd></div>
+              <div><dt>Role</dt><dd>Course Instructor — Data Structures</dd></div>
+            </dl>
+            <p class="muted">A semester project from the Department of Computer Science, where every module is powered by a real data structure — not hard-coded results.</p>
+          </div>
+          <div class="card about-card">
+            <div class="card-head"><h4>▦ Project Overview</h4></div>
+            <p>AllocateX allocates the right resource to the right person at the right time: clash-free exam seats, urgent flood relief first, and Data Structures animated step by step.</p>
+            <ul class="about-points">
+              <li><strong>3 modules</strong> — Exam Seating, Flood Relief, DSA Lab</li>
+              <li><strong>DSA Lab</strong> — 11 main topics: Stack, Queue (Simple · Circular · Priority), Tree, Graph BFS/DFS, MST, Hashing, BST, Dijkstra</li>
+              <li><strong>Real structures in use</strong> — Hash Map, Priority Queue, Graph, Dijkstra, Kruskal MST, Trie</li>
+              <li><strong>Full stack</strong> — FastAPI + SQLite backend, separate frontend, REST APIs</li>
+              <li><strong>32 passing tests</strong> · 89 source files · direct dashboard, no login</li>
+              <li>Search, CRUD, CSV export, print-ready reports</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+    <footer class="app-footer">
+      <span class="uni-logo-badge uni-logo-footer"><img src="/static/assets/university-of-layyah-logo.png" alt="University of Layyah logo"></span>
+      <span>AllocateX · Muhammad Fouz Khan · BSAIM-A-25-48 · CS-511 Data Structures · University of Layyah</span>
+    </footer>
+  </div>
+</div>
+
+<div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+<div id="loadingBar" class="loading-bar" hidden></div>
+
+<script src="/static/js/utils.js"></script>
+<script src="/static/js/api.js"></script>
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/tables.js"></script>
+<script src="/static/js/dashboard.js"></script>
+<script src="/static/js/seating.js"></script>
+<script src="/static/js/relief.js"></script>
+<script src="/static/js/visualizer.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

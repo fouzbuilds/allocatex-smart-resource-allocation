@@ -1,0 +1,12 @@
+services:
+  allocatex:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ALLOCATEX_DB: /data/allocatex.db
+    volumes:
+      - allocatex-data:/data
+
+volumes:
+  allocatex-data:

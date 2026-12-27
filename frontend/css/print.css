@@ -1,0 +1,27 @@
+/* AllocateX print — clean black on white for seating plan & reports */
+@media print{
+  @page{margin:14mm}
+  body{background:#fff;color:#000;font-size:11pt}
+  .sidebar,.topbar,.app-footer,.toast-wrap,.loading-bar,.scrim,
+  .view-head .head-actions,.view-head .btn,.toolbar,.pager,
+  form,.btn{display:none!important}
+  .app-shell{display:block}
+  .content{padding:0;max-width:none}
+  .view{display:none!important}
+  .view.active{display:flex!important;animation:none}
+  .card,.room-block,.stat-card{box-shadow:none;border:1.5px solid #000;break-inside:avoid}
+  .seat{box-shadow:none;min-width:0}
+  .seat.sec-0,.seat.sec-2,.board,thead th{background:#fff!important;color:#000!important}
+  .seat.highlight{outline:3px solid #000}
+  table{font-size:9.5pt}
+  thead th{border-bottom:2px solid #000}
+  a{color:#000;text-decoration:none}
+}
+@media print{
+  .hero,.module-grid,.top-search{display:none!important}
+  .card,.room-block,.stat-card,.ds-card{background:#fff!important;color:#000!important}
+  .stat-card .stat-value,.kv strong,tbody td{color:#000!important}
+  thead th{background:#eee!important;color:#000!important}
+  .seat{color:#000!important;background:#fff!important}
+  .muted,.stat-card .stat-label,.stat-card .stat-note{color:#333!important}
+}
